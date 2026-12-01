@@ -14,13 +14,21 @@ import GlyphField from './components/glyphField.js'
 
 const App = (() => {
   async function boot() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(console.error);
+    }
+
     Playback.bind(document.getElementById("audio"));
+
     const audioEl = document.getElementById("audio");
+
     const unlock = async () => {
       await AudioGraph.ensure(audioEl);
       document.removeEventListener("pointerdown", unlock);
     };
+
     document.addEventListener("pointerdown", unlock, { once: true });
+
     UI.init();
     Player.init();
     MiniPlayer.init();
@@ -29,10 +37,13 @@ const App = (() => {
     SourceCopy.init();
     TypewriterPanel.init();
     EQControl.init();
+
     const glyphHost = document.getElementById("glyphHost");
+
     if (glyphHost) {
       const graph = AudioGraph.get();
       GlyphField.attach(glyphHost, graph.analyser);
+
       Playback.subscribe(snap => {
         if (!snap.paused && !snap.ended) {
           const graph = AudioGraph.get();
@@ -43,8 +54,10 @@ const App = (() => {
 
     await SourceLoader.inject();
     Tips.init();
+
     window.addEventListener("resize", () => Visualizer.handleResize());
   }
+
   return { boot };
 })();
 
