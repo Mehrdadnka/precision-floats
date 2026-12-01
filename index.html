@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>PRECISION FLOATS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="visualizer" class="bg-visualizer"></canvas>
+
+  <div class="ui-layer">
+    <header class="ui-header">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">PRECISION FLOATS</span>
+          <span class="brand-sub">Generative Edition V2.0</span>
+        </div>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </header>
+
+    <nav class="floating-menu" id="floatingMenu">
+      <button class="menu-item active" data-view="experience">Experience</button>
+      <button class="menu-item" data-view="listen">Listen</button>
+      <button class="menu-item" data-view="structure">Structure</button>
+      <button class="menu-item" data-view="source">Source</button>
+    </nav>
+    <!-- Floating EQ / Volume control -->
+    <div class="eq-dock" id="eqDock">
+    <div class="eq-panel" id="eqPanel" role="dialog" aria-label="Audio controls">
+        <div class="eq-panel-head">
+        <span class="panel-label">Signal shaping</span>
+        <button class="eq-close" id="eqClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/>
+          </svg>
+        </button>
+        </div>
+
+        <div class="eq-bands">
+        <!-- 4 bands -->
+        <label class="eq-band" data-band="bass">
+            <input type="range" min="-12" max="12" value="0" step="0.5" orient="vertical" aria-label="Bass">
+            <span class="eq-band-label">LOW</span>
+        </label>
+        <label class="eq-band" data-band="lowmid">
+            <input type="range" min="-12" max="12" value="0" step="0.5" orient="vertical" aria-label="Low mid">
+            <span class="eq-band-label">MID</span>
+        </label>
+        <label class="eq-band" data-band="highmid">
+            <input type="range" min="-12" max="12" value="0" step="0.5" orient="vertical" aria-label="High mid">
+            <span class="eq-band-label">HI-M</span>
+        </label>
+        <label class="eq-band" data-band="treble">
+            <input type="range" min="-12" max="12" value="0" step="0.5" orient="vertical" aria-label="Treble">
+            <span class="eq-band-label">HIGH</span>
+        </label>
+        </div>
+
+        <div class="eq-volume">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        </svg>
+        <input class="eq-vol" id="eqVolume" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volume">
+        <span class="eq-vol-val" id="eqVolVal">85%</span>
+        </div>
+
+        <button class="eq-reset" id="eqReset">RESET</button>
+    </div>
+
+    <button class="eq-fab" id="eqFab"
+            aria-label="Audio controls"
+            aria-expanded="false"
+            data-tip="volume and tone"
+            data-tip-pos="top">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <line x1="4"  y1="10" x2="4"  y2="14"/>
+        <line x1="8"  y1="7"  x2="8"  y2="17"/>
+        <line x1="12" y1="4"  x2="12" y2="20"/>
+        <line x1="16" y1="7"  x2="16" y2="17"/>
+        <line x1="20" y1="10" x2="20" y2="14"/>
+        </svg>
+    </button>
+    </div>
+    <main class="view-container">
+      <section class="view active" id="experience">
+        <div class="experience-stage">
+          <button class="dock-toggle" id="dockToggle" aria-label="Show player" aria-expanded="false" data-tip="Click or press ESC to show controls"
+          data-tip-pos="bottom">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <aside class="glyph-panel" id="glyphPanel" aria-hidden="true">
+            <div class="glyph-host" id="glyphHost"></div>
+          </aside>
+          <div class="typewriter-panel" id="typewriterPanel" aria-live="polite"></div>
+          <div class="player-dock" id="playerDock">
+            <div class="mini-player">
+              <div class="mini-row">
+                <button class="mini-btn" id="miniPlay" aria-label="Play or pause">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="6,3 20,12 6,21" fill="currentColor" stroke="none"/>
+                  </svg>
+                </button>
+                <button class="mini-btn" id="miniStop" aria-label="Stop">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                    <rect x="5" y="5" width="14" height="14" rx="1"/>
+                  </svg>
+                </button>
+                <button class="mini-btn" id="miniRepeat" aria-label="Toggle repeat" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9"/>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                    <polyline points="7 23 3 19 7 15"/>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                  </svg>
+                </button>
+                <div class="mini-seek-wrap">
+                  <input class="mini-seek" id="miniSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+                  <div class="mini-time">
+                    <span id="miniCurrent">00:00</span>
+                    <span id="miniDuration">00:00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- <span class="player-hint">Press ESC to hide</span> -->
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="listen">
+        <div class="listen-layout">
+          <article class="panel player-panel">
+            <div class="panel-label">Now listening / local audio</div>
+            <div class="track-title" id="currentTrack">Original performance</div>
+            <div class="track-sub" id="currentTrackSub">Precision Floats · 86 BPM</div>
+            <div class="controls">
+              <button class="play" id="playButton" aria-label="Play or pause">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <polygon points="6,3 20,12 6,21" fill="currentColor" stroke="none"/>
+                </svg>
+              </button>
+              <div class="progress-wrap">
+                <input class="progress" id="progressSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+                <div class="time-row"><span id="currentTime">00:00</span><span id="duration">00:00</span></div>
+              </div>
+            </div>
+            <p class="hint">Audio is loaded from local project files. Add your exported WAV or MP3 files to the <code>assets</code> folder.</p>
+          </article>
+          <article class="panel sample-panel">
+            <div class="panel-label">Performance library</div>
+            <div class="sample-list">
+              <div class="sample">
+                <div><div class="sample-name">Original performance</div><div class="sample-desc">Reference arrangement</div></div>
+                <button class="selected" data-audio="assets/precision-floats-main.wav" data-name="Original performance">LOAD</button>
+              </div>
+            </div>
+            <p class="hint">Samples remain offline and are served with this project.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="structure">
+        <article class="panel structure-panel">
+          <div class="panel-label">Composition map / Cycle arrangement</div>
+          <p class="structure-intro">A stable temporal framework with controlled variation.</p>
+          <div class="timeline" id="timeline" aria-label="Cycle arrangement"></div>
+          <div class="legend">
+            <span><i style="--c:#68714c"></i>Intro</span>
+            <span><i style="--c:#89945d"></i>Drums</span>
+            <span><i style="--c:#a7b477"></i>Main</span>
+            <span><i style="--c:#d1d9a1"></i>Variation</span>
+            <span><i style="--c:#59634a"></i>Silence</span>
+            <span><i style="--c:#77825a"></i>Outro</span>
+          </div>
+          <div class="section-list">
+            <div class="section-row"><span>01 / Silence</span><span>02 cycles</span></div>
+            <div class="section-row"><span>02 / Drum intro</span><span>06 cycles</span></div>
+            <div class="section-row"><span>03 / Main A</span><span>08 cycles</span></div>
+            <div class="section-row"><span>04 / Main B</span><span>08 cycles</span></div>
+            <div class="section-row"><span>05 / Variation</span><span>04 cycles</span></div>
+            <div class="section-row"><span>06 / Main C</span><span>05 cycles</span></div>
+            <div class="section-row"><span>07 / Silence</span><span>07 cycles</span></div>
+            <div class="section-row"><span>08 / Drum outro</span><span>06 cycles</span></div>
+            <div class="section-row"><span>09 / Silence</span><span>10 cycles</span></div>
+          </div>
+          <div class="structure-note">The framework remains. The details move.</div>
+        </article>
+      </section>
+
+      <section class="view" id="source">
+        <article class="panel source-panel">
+          <div class="source-top">
+            <div class="panel-label">Strudel / composition source</div>
+            <div class="source-actions">
+              <button id="copySource" data-tip="Copy the full Strudel pattern to your clipboard." data-tip-pos="top">COPY</button>
+              <a href="https://strudel.cc/" target="_blank" rel="noreferrer" data-tip="Launches Strudel in a new tab and copies the source." data-tip-pos="top">OPEN REPL</a>
+            </div>
+          </div>
+          <textarea id="sourceCode" spellcheck="false" aria-label="Strudel source code"></textarea>
+          <div class="source-foot"><span>EDITABLE SOURCE VIEW</span><span>STRUDEL · JAVASCRIPT PATTERN LANGUAGE</span></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="ui-footer">
+      <span>BY <a href="https://creativecodeart.com/invite/@mehrdadnka" target="_blank">MEHRDADNKA</a></span>
+      <span>&copy;2026</span>
+    </footer>
+  </div>
+
+  <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
