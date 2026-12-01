@@ -278,6 +278,7 @@ button { color: inherit; cursor: pointer; }
     padding: 9px;
     /* transform: translate(-0%, -60%); */
     border-radius: 11px;
+    scale: 0.8;
   }
   .glyph-cell { font-size: 11px; }
 }
@@ -854,6 +855,8 @@ button { color: inherit; cursor: pointer; }
   .typewriter-panel {
     max-width: 78vw;
     left: 16px;
+    bottom: 55%;
+    scale: 0.7;
     padding: 14px 16px;
   }
   .pulse-panel { width: 88vw; max-height: 36vh; }
