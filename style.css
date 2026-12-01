@@ -224,7 +224,7 @@ button { color: inherit; cursor: pointer; }
 }
 .glyph-panel {
   position: fixed;
-  bottom: 20%;
+  bottom: 10%;
   right: clamp(18px, 3vw, 36px);
   width: clamp(220px, 14vw, 168px);
   aspect-ratio: 1 / 1;
