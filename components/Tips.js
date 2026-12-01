@@ -151,6 +151,11 @@ const Tips = (() => {
         if (entry.tip.classList.contains("is-open")) position(entry);
       });
     });
+    window.addEventListener('click', () => {
+      registry.forEach((entry) => {
+         if (entry.tip.classList.contains("is-open")) hide(entry);
+      });
+    })
 
     window.addEventListener("scroll", () => {
       registry.forEach((entry) => {

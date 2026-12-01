@@ -608,7 +608,9 @@ button { color: inherit; cursor: pointer; }
   padding: 15px 0;
   border-bottom: 1px solid var(--line);
 }
-
+#listen{
+  pointer-events: auto;
+}
 .sample:last-child { border-bottom: 0; }
 .sample-name { font-size: 12px; }
 .sample-desc { color: var(--muted); font-size: 10px; margin-top: 4px; }
