@@ -924,6 +924,7 @@ textarea:focus { border-color: var(--accent-dim); }
   flex: 0 0 auto;
   position: fixed;
   bottom: 10px;
+  right: 7%;
 }
 
 .ui-footer span:last-child { color: var(--accent-dim); }

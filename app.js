@@ -8,9 +8,9 @@ import SourceCopy from './sourceCopy.js'
 import Tips from './components/Tips.js'
 import UI from './ui.js'
 import TypewriterPanel from './components/typewriterPanel.js'
-import GlyphField from './glyphField.js'
 import AudioGraph from './components/AudioGraph.js'
-import EQControl from './eqControl.js'; 
+import EQControl from './components/eqControl.js'; 
+import GlyphField from './components/glyphField.js'
 
 const App = (() => {
   async function boot() {

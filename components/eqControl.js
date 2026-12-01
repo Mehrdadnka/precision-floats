@@ -1,4 +1,4 @@
-import AudioGraph from './components/AudioGraph.js';
+import AudioGraph from './AudioGraph.js';
 
 const EQControl = (() => {
   let fab, panel, closeBtn, resetBtn;

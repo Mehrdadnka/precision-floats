@@ -1,4 +1,3 @@
-// components/AudioGraph.js
 const AudioGraph = (() => {
   let context;
   let analyser;
@@ -32,7 +31,6 @@ const AudioGraph = (() => {
 
     source = context.createMediaElementSource(audio);
 
-    // زنجیره: source -> eq1 -> eq2 -> eq3 -> eq4 -> masterGain -> analyser -> destination
     eqNodes = {};
     let prev = source;
     BANDS.forEach(b => {
