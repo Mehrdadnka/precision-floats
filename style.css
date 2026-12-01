@@ -14,7 +14,7 @@
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --backdrop: blur(14px) saturate(120%);
   --webbackdrop: blur(14px) saturate(120%);
-  --shadow-primary: 0 24px 48px -28px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-primary: 0 0 5px #00000022;
 }
 
 * { box-sizing: border-box; }
@@ -923,8 +923,8 @@ textarea:focus { border-color: var(--accent-dim); }
   text-transform: uppercase;
   flex: 0 0 auto;
   position: fixed;
-  bottom: 10px;
-  right: 7%;
+  bottom: 15px;
+  right: 5%;
 }
 
 .ui-footer span:last-child { color: var(--accent-dim); }
@@ -1047,7 +1047,8 @@ textarea:focus { border-color: var(--accent-dim); }
   .mini-btn svg { width: 13px; height: 13px; }
   .mini-seek-wrap { min-width: 100px; }
   .ui-footer { font-size: 8px; }
-  .tip { min-width: 160px; max-width: 220px; font-size: 9.5px; }
+  .tip { display: none; }
+  /* .tip { min-width: 160px; max-width: 220px; font-size: 9.5px; } */
 }
 /* ===== Floating EQ / Volume dock ===== */
 .eq-dock {
