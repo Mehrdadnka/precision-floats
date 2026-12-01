@@ -223,8 +223,8 @@ button { color: inherit; cursor: pointer; }
   /* grid-template-columns: repeat(2, 1fr); */
 }
 .glyph-panel {
-  position: absolute;
-  bottom: clamp(18px, 3vw, 36px);
+  position: fixed;
+  bottom: 20%;
   right: clamp(18px, 3vw, 36px);
   width: clamp(220px, 14vw, 168px);
   aspect-ratio: 1 / 1;
