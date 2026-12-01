@@ -38,6 +38,13 @@ const EQControl = (() => {
     fab.setAttribute('aria-expanded', String(open));
   }
 
+  function updateFabVisibility() {
+    const experienceView = document.getElementById('experience');
+    const isExperienceActive = experienceView?.classList.contains('active');
+
+    fab.style.display = isExperienceActive ? '' : 'none';
+  }
+
   function init() {
     fab = document.getElementById('eqFab');
     panel = document.getElementById('eqPanel');
@@ -67,6 +74,15 @@ const EQControl = (() => {
       if (!isOpen) return;
       if (panel.contains(e.target) || fab.contains(e.target)) return;
       setOpen(false);
+    });
+
+    updateFabVisibility();
+
+    document.querySelectorAll('.view').forEach(view => {
+      new MutationObserver(updateFabVisibility).observe(view, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
     });
   }
 

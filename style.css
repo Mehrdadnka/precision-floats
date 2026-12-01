@@ -564,7 +564,7 @@ button { color: inherit; cursor: pointer; }
 .sample-panel,
 .structure-panel,
 .source-panel { padding: clamp(20px, 3vw, 30px); }
-
+.sample-panel { overflow-y: auto; }
 .track-title {
   font-family: var(--serif);
   font-size: 28px;
@@ -1037,7 +1037,6 @@ textarea:focus { border-color: var(--accent-dim); }
   .floating-menu { top: 72px; right: 16px; }
   .listen-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 10px; }
   .player-panel,
-  .sample-panel,
   .structure-panel,
   .source-panel { padding: 16px; }
   .section-list { gap: 0 15px; margin-top: 16px; }
