@@ -759,7 +759,7 @@ button { color: inherit; cursor: pointer; }
 
 .typewriter-panel {
   position: absolute;
-  left: clamp(18px, 4vw, 48px);
+  left: 7%;
   bottom: 50%;
   pointer-events: none;
   user-select: none;
@@ -775,7 +775,6 @@ button { color: inherit; cursor: pointer; }
   line-height: 1.55;
   color: var(--soft);
   letter-spacing: .005em;
-  /* box-shadow: 0 20px 50px -24px rgba(0, 0, 0, .8); */
   transition: opacity .4s ease, transform .4s ease;
 }
 
@@ -855,11 +854,16 @@ button { color: inherit; cursor: pointer; }
 
 @media (max-width: 720px) {
   .typewriter-panel {
-    max-width: 78vw;
+    width: 78vw;
     left: 16px;
     bottom: 55%;
     scale: 0.7;
     padding: 14px 16px;
+  }
+  .experience-stage:has(.player-dock.visible) .typewriter-panel {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
   .pulse-panel { width: 88vw; max-height: 36vh; }
   .pulse-body { font-size: 10px; }
