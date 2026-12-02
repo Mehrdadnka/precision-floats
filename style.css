@@ -136,7 +136,7 @@ button { color: inherit; cursor: pointer; }
   padding: 0;
 
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: 50%;
 
   background: color-mix(in srgb, var(--primary) 78%, transparent);
   backdrop-filter: blur(18px);
@@ -1397,7 +1397,8 @@ textarea:focus { border-color: var(--accent-dim); }
 
 .viz-body {
   flex: 1 1 auto;
-  min-height: 0;
+  height: 55vh;
+  max-height: 60vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -1508,4 +1509,48 @@ textarea:focus { border-color: var(--accent-dim); }
 @media (max-width: 720px) {
   .viz-dock { left: 14px; bottom: calc(14px + 52px); }
   .viz-panel { width: 240px; max-height: 60vh; }
+}
+.viz-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: rgba(17,19,15,.6);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  flex: 0 0 auto;
+  margin-bottom: 4px;
+}
+
+.viz-tab {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 8px;
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  transition: color .2s ease, background .2s ease;
+}
+
+.viz-tab:hover { color: var(--text); background: rgba(255,255,255,.04); }
+.viz-tab.active { color: var(--accent); background: rgba(196,209,138,.12); }
+
+.viz-pane { display: none; flex-direction: column; gap: 12px; }
+.viz-pane.active { display: flex; }
+
+.viz-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.viz-section-title {
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
 }

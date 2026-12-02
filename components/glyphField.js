@@ -15,6 +15,21 @@ const GlyphField = (() => {
   const smooth = { bass: 0, mid: 0, treble: 0 };
   let bass = 0, mid = 0, treble = 0;
 
+  const config = {
+    sensitivity: 1,
+    bassReactivity: 1,
+    midReactivity: 1,
+    trebleReactivity: 1,
+    glyphDensity: 1,
+    motionAmount: 1,
+    rotationAmount: 1,
+    glyphAlpha: 1,
+    smoothing: 0.14,
+    idleEnergy: 1
+  }
+
+  const defaults = { ...config }
+
   function hash(x, y, seed) {
     const s = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
     return s - Math.floor(s);
@@ -33,9 +48,10 @@ const GlyphField = (() => {
 
   function readBands() {
     if (!analyser || !freqData) {
-      bass = 0.15 + Math.sin(t * 0.004) * 0.05;
-      mid = 0.12 + Math.sin(t * 0.0031 + 1.2) * 0.04;
-      treble = 0.10 + Math.sin(t * 0.0047 + 2.4) * 0.03;
+      const idle = config.idleEnergy;
+      bass = (0.15 + Math.sin(t * 0.004) * 0.05) * idle;
+      mid = (0.12 + Math.sin(t * 0.0031 + 1.2) * 0.04) * idle;
+      treble = (0.10 + Math.sin(t * 0.0047 + 2.4) * 0.03) * idle;
       return;
     }
     analyser.getByteFrequencyData(freqData);
@@ -46,23 +62,25 @@ const GlyphField = (() => {
     for (let i = 0; i < bassEnd; i++) b += freqData[i];
     for (let i = bassEnd; i < midEnd; i++) m += freqData[i];
     for (let i = midEnd; i < n; i++) h += freqData[i];
-    bass = b / (bassEnd * 255);
-    mid = m / ((midEnd - bassEnd) * 255);
-    treble = h / ((n - midEnd) * 255);
+    const s = config.sensitivity;
+    bass = Math.min(1, (b / (bassEnd * 255)) * s * config.bassReactivity);
+    mid = Math.min(1, (m / ((midEnd - bassEnd) * 255)) * s * config.midReactivity);
+    treble = Math.min(1, (h / ((n - midEnd) * 255)) * s * config.trebleReactivity);
   }
 
   function smoothBands() {
-    smooth.bass += (bass - smooth.bass) * 0.14;
-    smooth.mid += (mid - smooth.mid) * 0.14;
-    smooth.treble += (treble - smooth.treble) * 0.14;
+    const a = config.smoothing;
+    smooth.bass += (bass - smooth.bass) * a;
+    smooth.mid += (mid - smooth.mid) * a;
+    smooth.treble += (treble - smooth.treble) * a;
   }
 
-  function pickGlyph(row, phase) {
+  function pickGlyph(row, phase, energy) {
     const rowBand = row < 2 ? smooth.treble : row < 4 ? smooth.mid : smooth.bass;
-    const energy = rowBand + phase * 0.28;
-    if (energy < 0.18) return phase > 0.85 ? "|" : "·";
-    if (energy < 0.30) return phase > 0.5 ? "—" : "·";
-    if (energy < 0.46) return phase > 0.5 ? "/" : "\\";
+    const e = (rowBand * 0.7 + phase * 0.3) * config.glyphDensity;
+    if (e < 0.22) return phase > 0.85 ? "|" : "·";
+    if (e < 0.38) return phase > 0.5 ? "—" : "·";
+    if (e < 0.58) return phase > 0.5 ? "/" : "\\";
     return phase > 0.7 ? "+" : "—";
   }
 
@@ -71,14 +89,15 @@ const GlyphField = (() => {
     const phase = noise2(col * 0.5 + t * 0.001, row * 0.5 + t * 0.0007, seed);
     const rowBand = row < 2 ? smooth.treble : row < 4 ? smooth.mid : smooth.bass;
 
-    const glyph = pickGlyph(row, phase);
+    const glyph = pickGlyph(row, phase, rowBand);
     if (cell.glyphEl.textContent !== glyph) cell.glyphEl.textContent = glyph;
 
-    const alpha = 0.32 + rowBand * 0.6 + phase * 0.10;
-    cell.glyphEl.style.opacity = Math.min(1, alpha).toFixed(3);
+    const alpha = (0.28 + rowBand * 0.55 + phase * 0.12) * config.glyphAlpha;
+    cell.glyphEl.style.opacity = Math.min(1, Math.max(0.15, alpha)).toFixed(3);
 
-    const dx = (noise2(col * 0.7 + t * 0.0015, row * 0.7, seed + 1) - 0.5) * 2.6 * rowBand;
-    const dy = (noise2(col * 0.7, row * 0.7 + t * 0.0015, seed + 2) - 0.5) * 2.6 * rowBand;
+    const m = config.motionAmount;
+    const dx = (noise2(col * 0.7 + t * 0.0015, row * 0.7, seed + 1) - 0.5) * 2.2 * rowBand * m;
+    const dy = (noise2(col * 0.7, row * 0.7 + t * 0.0015, seed + 2) - 0.5) * 2.2 * rowBand * m;
     cell.glyphEl.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
   }
 
@@ -87,7 +106,7 @@ const GlyphField = (() => {
     readBands();
     smoothBands();
 
-    const rot = Math.max(-2.2, Math.min(2.2, (smooth.bass - 0.14) * 4.5));
+    const rot = Math.max(-2.2, Math.min(2.2, (smooth.bass - 0.14) * 4.5 * config.rotationAmount));
     host.style.transform = `rotate(${rot.toFixed(2)}deg)`;
 
     for (let i = 0; i < cells.length; i++) {
@@ -129,7 +148,20 @@ const GlyphField = (() => {
     freqData = a ? new Uint8Array(a.frequencyBinCount) : null;
   }
 
-  return { attach, setAnalyser };
+  function setConfig(partial) {
+    Object.assign(config, partial);
+  }
+
+  function getConfig() {
+    return { ...config };
+  }
+
+  function resetConfig() {
+    Object.assign(config, defaults);
+    return { ...config };
+  }
+
+  return { attach, setAnalyser, setConfig, getConfig, resetConfig };
 })();
 
 export default GlyphField;

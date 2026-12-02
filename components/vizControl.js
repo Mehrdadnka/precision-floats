@@ -1,11 +1,11 @@
 import Visualizer from './Visualizer.js'
+import GlyphField from './glyphField.js'
 
 const VizControl = (() => {
   let fab, panel, closeBtn, resetBtn, body
   let isOpen = false
-  let bound = false
 
-  const schema = [
+  const vizSchema = [
     {
       group: 'Reactivity',
       items: [
@@ -56,27 +56,68 @@ const VizControl = (() => {
     }
   ]
 
-  const defaults = (() => {
+  const glyphSchema = [
+    {
+      group: 'Reactivity',
+      items: [
+        { key: 'sensitivity', label: 'Sensitivity', min: 0.2, max: 3, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' },
+        { key: 'bassReactivity', label: 'Bass response', min: 0.2, max: 3, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' },
+        { key: 'midReactivity', label: 'Mid response', min: 0.2, max: 3, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' },
+        { key: 'trebleReactivity', label: 'Treble response', min: 0.2, max: 3, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' }
+      ]
+    },
+    {
+      group: 'Appearance',
+      items: [
+        { key: 'glyphDensity', label: 'Glyph density', min: 0.3, max: 2, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' },
+        { key: 'glyphAlpha', label: 'Brightness', min: 0.3, max: 2, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' },
+        { key: 'motionAmount', label: 'Motion', min: 0, max: 2.5, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' },
+        { key: 'rotationAmount', label: 'Rotation', min: 0, max: 3, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' }
+      ]
+    },
+    {
+      group: 'Envelope',
+      items: [
+        { key: 'smoothing', label: 'Smoothing', min: 0.04, max: 0.6, step: 0.01, def: 0.14, fmt: v => v.toFixed(2) },
+        { key: 'idleEnergy', label: 'Idle energy', min: 0.2, max: 2, step: 0.05, def: 1, fmt: v => v.toFixed(2) + 'x' }
+      ]
+    }
+  ]
+
+  function buildDefaults(schema) {
     const o = {}
     schema.forEach(g => g.items.forEach(i => { o[i.key] = i.def }))
     return o
-  })()
+  }
 
-  function applyConfig(partial) {
+  const vizDefaults = buildDefaults(vizSchema)
+  const glyphDefaults = buildDefaults(glyphSchema)
+
+  function applyViz(partial) {
     Visualizer.setConfig(partial)
   }
 
-  function buildControls() {
-    body.innerHTML = ''
+  function applyGlyph(partial) {
+    GlyphField.setConfig(partial)
+  }
+
+  function buildSection(title, schema, defaults, apply) {
+    const section = document.createElement('div')
+    section.className = 'viz-section'
+
+    const sTitle = document.createElement('div')
+    sTitle.className = 'viz-section-title'
+    sTitle.textContent = title
+    section.appendChild(sTitle)
 
     schema.forEach(group => {
       const gEl = document.createElement('div')
       gEl.className = 'viz-group'
 
-      const title = document.createElement('div')
-      title.className = 'viz-group-title'
-      title.textContent = group.group
-      gEl.appendChild(title)
+      const t = document.createElement('div')
+      t.className = 'viz-group-title'
+      t.textContent = group.group
+      gEl.appendChild(t)
 
       group.items.forEach(item => {
         const row = document.createElement('div')
@@ -88,7 +129,6 @@ const VizControl = (() => {
         const label = document.createElement('span')
         label.className = 'viz-row-label'
         label.textContent = item.label
-
         head.appendChild(label)
 
         if (item.type === 'select') {
@@ -101,10 +141,9 @@ const VizControl = (() => {
             sel.appendChild(o)
           })
           sel.value = defaults[item.key]
-          sel.addEventListener('change', () => applyConfig({ [item.key]: sel.value }))
+          sel.addEventListener('change', () => apply({ [item.key]: sel.value }))
           row.appendChild(head)
           row.appendChild(sel)
-          row.dataset.key = item.key
           gEl.appendChild(row)
           return
         }
@@ -126,7 +165,7 @@ const VizControl = (() => {
         slider.addEventListener('input', () => {
           const v = parseFloat(slider.value)
           val.textContent = item.fmt(v)
-          applyConfig({ [item.key]: v })
+          apply({ [item.key]: v })
         })
 
         row.appendChild(head)
@@ -134,13 +173,56 @@ const VizControl = (() => {
         gEl.appendChild(row)
       })
 
-      body.appendChild(gEl)
+      section.appendChild(gEl)
     })
+
+    return section
+  }
+
+  function buildControls() {
+    body.innerHTML = ''
+
+    const tabs = document.createElement('div')
+    tabs.className = 'viz-tabs'
+
+    const tabViz = document.createElement('button')
+    tabViz.className = 'viz-tab active'
+    tabViz.textContent = 'Visualizer'
+
+    const tabGlyph = document.createElement('button')
+    tabGlyph.className = 'viz-tab'
+    tabGlyph.textContent = 'Glyphs'
+
+    tabs.appendChild(tabViz)
+    tabs.appendChild(tabGlyph)
+    body.appendChild(tabs)
+
+    const paneViz = document.createElement('div')
+    paneViz.className = 'viz-pane active'
+    paneViz.appendChild(buildSection('', vizSchema, vizDefaults, applyViz))
+
+    const paneGlyph = document.createElement('div')
+    paneGlyph.className = 'viz-pane'
+    paneGlyph.appendChild(buildSection('', glyphSchema, glyphDefaults, applyGlyph))
+
+    body.appendChild(paneViz)
+    body.appendChild(paneGlyph)
+
+    const setTab = (which) => {
+      tabViz.classList.toggle('active', which === 'viz')
+      tabGlyph.classList.toggle('active', which === 'glyph')
+      paneViz.classList.toggle('active', which === 'viz')
+      paneGlyph.classList.toggle('active', which === 'glyph')
+    }
+
+    tabViz.addEventListener('click', () => setTab('viz'))
+    tabGlyph.addEventListener('click', () => setTab('glyph'))
   }
 
   function reset() {
+    Visualizer.setConfig({ ...vizDefaults })
+    GlyphField.resetConfig()
     buildControls()
-    applyConfig({ ...defaults })
   }
 
   function setOpen(open) {
