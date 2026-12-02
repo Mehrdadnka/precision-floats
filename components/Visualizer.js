@@ -1,4 +1,3 @@
-
 import AudioGraph from './AudioGraph.js'
 import Timeline from '../utils/timeline.js'
 import Playback from '../utils/playback.js'
@@ -23,6 +22,7 @@ const Visualizer = (() => {
 
   const particles = []
   const smooth = { bass: 0, mid: 0, treble: 0 }
+  const smoothFast = { bass: 0, mid: 0, treble: 0 }
 
   let t = 0
   let energy = 0
@@ -53,6 +53,29 @@ const Visualizer = (() => {
   let isMobile = false
   let isLowEnd = false
   let isVisible = true
+
+  const config = {
+    sensitivity: 1,
+    particleSpeedMul: 1,
+    particleDensityMul: 1,
+    trailLengthMul: 1,
+    sparkleMul: 1,
+    guideAlphaMul: 1,
+    bassReactivity: 1,
+    midReactivity: 1,
+    trebleReactivity: 1,
+    speedVariance: 0.45,
+    directionVariance: 0.6,
+    bassSpeedBoost: 2.4,
+    midTurbulence: 2.2,
+    trebleSparkle: 1,
+    bassWidthBoost: 1.6,
+    lifeVariance: 0.5,
+    smoothAttack: 0.18,
+    smoothFastAttack: 0.42,
+    energyMix: { bass: 0.55, mid: 0.3, treble: 0.15 },
+    quality: 'auto'
+  }
 
   const variants = [
     { count: 200, guideCount: 3, guideSpeed: 0.00012, sparkleDensity: 28, particleSpeed: 0.55, particleAlpha: 1, flowTurbulence: 1, wrapStyle: 0, strokeWidthMul: 1, trailAlpha: '14' },
@@ -98,7 +121,11 @@ const Visualizer = (() => {
     isMobile = coarsePointer || width <= 768
     isLowEnd = cores <= 4
 
-    const maxDpr = isLowEnd ? 1.25 : isMobile ? 1.5 : 2
+    let maxDpr
+    if (config.quality === 'low') maxDpr = 1
+    else if (config.quality === 'high') maxDpr = 3
+    else maxDpr = isLowEnd ? 1.25 : isMobile ? 1.5 : 2
+
     dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
 
     const pixelWidth = Math.max(1, Math.round(width * dpr))
@@ -130,6 +157,14 @@ const Visualizer = (() => {
     p.maxLife = 360 + Math.random() * 220
     p.width = 0.8 + Math.random() * 0.9
     p.hue = Math.random() < 0.5 ? 76 : 88
+
+    const sv = config.speedVariance
+    p.speedMul = 1 + (Math.random() * 2 - 1) * sv
+    p.dirOffset = (Math.random() * 2 - 1) * config.directionVariance
+    p.wobblePhase = Math.random() * Math.PI * 2
+    p.wobbleFreq = 0.008 + Math.random() * 0.022
+    p.wobbleAmp = 0.4 + Math.random() * 1.2
+    p.lifeMul = 1 + (Math.random() * 2 - 1) * config.lifeVariance
 
     if (wrapStyle === 1) {
       const ang = Math.random() * Math.PI * 2
@@ -170,8 +205,10 @@ const Visualizer = (() => {
     const mobileLimit = isLowEnd ? 85 : 125
     const maxCount = isMobile ? mobileLimit : 300
 
+    const base = COUNT * config.particleDensityMul
+
     const key = [
-      COUNT,
+      Math.round(base),
       Math.round(area),
       deviceFactor,
       maxCount
@@ -181,7 +218,7 @@ const Visualizer = (() => {
 
     _cachedCount = Math.max(
       55,
-      Math.min(maxCount, Math.round(COUNT * Math.max(0.65, Math.min(1.35, areaFactor)) * deviceFactor))
+      Math.min(maxCount, Math.round(base * Math.max(0.65, Math.min(1.35, areaFactor)) * deviceFactor))
     )
 
     _cachedCountKey = key
@@ -205,6 +242,9 @@ const Visualizer = (() => {
 
     field = new Float32Array(fieldCols * fieldRows * 2)
 
+    const midBoost = smooth.mid * config.midTurbulence
+    const bassBoost = smooth.bass * config.bassReactivity
+
     for (let y = 0; y < fieldRows; y++) {
       for (let x = 0; x < fieldCols; x++) {
         const px = x * fieldSpacing
@@ -225,11 +265,17 @@ const Visualizer = (() => {
           fieldSeed + 1
         )
 
-        const curl = (n1 - 0.5) * 2 + (n2 - 0.5)
+        const n3 = noise2(
+          nx * 4.3 + t * 0.00012,
+          ny * 4.3 - t * 0.00016,
+          fieldSeed + 2
+        )
+
+        const curl = (n1 - 0.5) * 2 + (n2 - 0.5) * 1.2 + (n3 - 0.5) * 0.6
 
         const angle =
-          curl * Math.PI * (1.2 + mid * 2.2) * flowTurbulence +
-          bass * Math.PI * 1.6 +
+          curl * Math.PI * (1.2 + midBoost) * flowTurbulence +
+          bassBoost * Math.PI * 1.6 +
           Math.sin(t * 0.001 + phase) * 0.4
 
         const index = (y * fieldCols + x) * 2
@@ -288,20 +334,29 @@ const Visualizer = (() => {
     for (let i = bassEnd; i < midEnd; i++) m += freqData[i]
     for (let i = midEnd; i < n; i++) h += freqData[i]
 
-    bass = b / (bassEnd * 255)
-    mid = m / ((midEnd - bassEnd) * 255)
-    treble = h / ((n - midEnd) * 255)
+    const s = config.sensitivity
+    bass = Math.min(1, (b / (bassEnd * 255)) * s * config.bassReactivity)
+    mid = Math.min(1, (m / ((midEnd - bassEnd) * 255)) * s * config.midReactivity)
+    treble = Math.min(1, (h / ((n - midEnd) * 255)) * s * config.trebleReactivity)
   }
 
   function smoothBands() {
-    smooth.bass += (bass - smooth.bass) * 0.18
-    smooth.mid += (mid - smooth.mid) * 0.18
-    smooth.treble += (treble - smooth.treble) * 0.18
+    const a = config.smoothAttack
+    const af = config.smoothFastAttack
 
+    smooth.bass += (bass - smooth.bass) * a
+    smooth.mid += (mid - smooth.mid) * a
+    smooth.treble += (treble - smooth.treble) * a
+
+    smoothFast.bass += (bass - smoothFast.bass) * af
+    smoothFast.mid += (mid - smoothFast.mid) * af
+    smoothFast.treble += (treble - smoothFast.treble) * af
+
+    const em = config.energyMix
     energy =
-      smooth.bass * 0.55 +
-      smooth.mid * 0.3 +
-      smooth.treble * 0.15
+      smooth.bass * em.bass +
+      smooth.mid * em.mid +
+      smooth.treble * em.treble
   }
 
   function updateCycleBands() {
@@ -320,19 +375,29 @@ const Visualizer = (() => {
       paths[i] = null
     }
 
-    const velocity = speedScale * particleSpeed * (0.6 + energy * 2.4) * Math.sqrt(scale)
-    const bassWidth = 1 + smooth.bass * 1.6
+    const baseVelocity = speedScale * particleSpeed * config.particleSpeedMul *
+      (0.6 + energy * config.bassSpeedBoost) * Math.sqrt(scale)
+    const bassWidth = 1 + smooth.bass * config.bassWidthBoost * 1.6
+    const wobbleStrength = smooth.mid * 1.8 + smooth.treble * 0.8
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i]
 
       const flow = sampleFlow(p.x, p.y)
 
+      const wobble = Math.sin(t * p.wobbleFreq + p.wobblePhase) * p.wobbleAmp * wobbleStrength
+      const cosW = Math.cos(p.dirOffset + wobble * 0.15)
+      const sinW = Math.sin(p.dirOffset + wobble * 0.15)
+
+      const fwX = flow[0] * cosW - flow[1] * sinW
+      const fwY = flow[0] * sinW + flow[1] * cosW
+
       p.px = p.x
       p.py = p.y
 
-      p.x += flow[0] * velocity
-      p.y += flow[1] * velocity
+      const v = baseVelocity * p.speedMul * (1 + smoothFast.bass * 0.9)
+      p.x += fwX * v
+      p.y += fwY * v
       p.life++
 
       if (
@@ -340,15 +405,16 @@ const Visualizer = (() => {
         p.x > w + 10 ||
         p.y < -10 ||
         p.y > h + 10 ||
-        p.life > p.maxLife
+        p.life > p.maxLife * p.lifeMul
       ) {
         resetParticle(p, w, h)
         continue
       }
 
-      const fade = Math.sin((p.life / p.maxLife) * Math.PI)
+      const lifeRatio = p.life / (p.maxLife * p.lifeMul)
+      const fade = Math.sin(lifeRatio * Math.PI)
       const alpha =
-        (0.05 + smooth.bass * 0.35 + smooth.mid * 0.2) *
+        (0.05 + smoothFast.bass * 0.4 + smoothFast.mid * 0.22 + smoothFast.treble * 0.1) *
         fade *
         alphaScale *
         particleAlpha
@@ -393,15 +459,15 @@ const Visualizer = (() => {
   }
 
   function drawSparkle(w, h) {
-    if (smooth.treble < 0.08) return
+    if (smooth.treble < 0.06) return
 
     ctx.globalCompositeOperation = 'lighter'
 
     const n = Math.floor(
-      smooth.treble * sparkleDensity * (isLowEnd ? 0.7 : 1)
+      smooth.treble * sparkleDensity * config.sparkleMul * config.trebleSparkle * (isLowEnd ? 0.7 : 1)
     )
 
-    const a = 0.15 + smooth.treble * 0.7
+    const a = 0.15 + smooth.treble * 0.75
 
     ctx.fillStyle = `rgba(209,217,161,${a})`
 
@@ -423,7 +489,7 @@ const Visualizer = (() => {
       const s = (
         0.5 +
         Math.random() * 1.3 * (variant % 3 === 0 ? 1.5 : 1)
-      ) * scale
+      ) * scale * (1 + smoothFast.treble * 1.2)
 
       ctx.fillRect(x, y, s, s)
     }
@@ -431,7 +497,8 @@ const Visualizer = (() => {
 
   function drawGuide(w, h) {
     ctx.globalCompositeOperation = 'source-over'
-    ctx.strokeStyle = `rgba(135,150,90,${0.02 + smooth.bass * 0.05})`
+    const guideAlpha = (0.02 + smoothFast.bass * 0.06) * config.guideAlphaMul
+    ctx.strokeStyle = `rgba(135,150,90,${guideAlpha})`
     ctx.lineWidth = 0.6
 
     ctx.beginPath()
@@ -472,7 +539,13 @@ const Visualizer = (() => {
     }
 
     ctx.globalCompositeOperation = 'source-over'
-    ctx.fillStyle = `#1d201c${trailAlpha}`
+
+    const trailBase = parseInt(trailAlpha, 16)
+    const trailMul = config.trailLengthMul
+    const trailVal = Math.max(4, Math.min(30, Math.round(trailBase / trailMul)))
+    const trailHex = trailVal.toString(16).padStart(2, '0')
+
+    ctx.fillStyle = `#1d201c${trailHex}`
     ctx.fillRect(0, 0, w, h)
 
     drawGuide(w, h)
@@ -574,6 +647,22 @@ const Visualizer = (() => {
     startIdle()
   }
 
+  function setConfig(partial) {
+    Object.assign(config, partial)
+    _cachedCountKey = ''
+    fieldDirty = true
+
+    if (partial.quality) resize()
+
+    const audio = Playback.getAudio()
+    if (audio && !audio.paused) start(audio)
+    else startIdle()
+  }
+
+  function getConfig() {
+    return { ...config }
+  }
+
   function attach(el) {
     canvas = el
     ctx = canvas.getContext('2d', {
@@ -658,7 +747,9 @@ const Visualizer = (() => {
     setAnalyser,
     start,
     stop,
-    handleResize
+    handleResize,
+    setConfig,
+    getConfig
   }
 })()
 
