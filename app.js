@@ -9,7 +9,8 @@ import Tips from './components/Tips.js'
 import UI from './ui.js'
 import TypewriterPanel from './components/typewriterPanel.js'
 import AudioGraph from './components/AudioGraph.js'
-import EQControl from './components/eqControl.js'; 
+import EQControl from './components/eqControl.js'
+import VizControl from './components/vizControl.js'
 import GlyphField from './components/glyphField.js'
 
 const App = (() => {
@@ -37,6 +38,7 @@ const App = (() => {
     SourceCopy.init();
     TypewriterPanel.init();
     EQControl.init();
+    VizControl.init();
 
     const glyphHost = document.getElementById("glyphHost");
 
