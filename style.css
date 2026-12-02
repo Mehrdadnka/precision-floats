@@ -198,7 +198,7 @@ button { color: inherit; cursor: pointer; }
 
 .menu-toggle:hover span:nth-child(2) {
   width: 28px;
-  transform: translateX(-8px);
+  transform: translateX(-7.5px);
 }
 .menu-toggle:hover span:nth-child(1) {
   width: 28px;
