@@ -260,7 +260,7 @@ button { color: inherit; cursor: pointer; }
 }
 
 .menu-toggle.open span:nth-child(1) {
-  transform: rotate(90deg) scale(.35);
+  transform: rotate(90deg) scale(.3);
 }
 
 .menu-toggle.open span:nth-child(2) {
@@ -268,7 +268,7 @@ button { color: inherit; cursor: pointer; }
 }
 
 .menu-toggle.open span:nth-child(3) {
-  transform: rotate(-90deg) scale(.65);
+  transform: rotate(-90deg) scale(.6);
 }
 
 .menu-toggle.open i,
@@ -290,8 +290,7 @@ button { color: inherit; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .menu-toggle,
-  .menu-toggle *,
-  .mark * {
+  .menu-toggle *{
     animation: none !important;
     transition: none !important;
   }
