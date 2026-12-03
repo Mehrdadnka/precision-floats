@@ -52,38 +52,24 @@ const App = (() => {
         audioEl.preload = "auto";
 
         let settled = false;
-        let pollId = null;
-
         const finish = () => {
           if (settled) return;
           settled = true;
-          if (pollId) clearInterval(pollId);
           audioEl.pause();
           audioEl.currentTime = 0;
           audioEl.muted = false;
-          setProgress(100);
           resolve();
         };
 
-        const update = () => {
-          if (settled) return;
-          const dur = audioEl.duration;
-          if (dur && isFinite(dur) && dur > 0 && audioEl.buffered.length > 0) {
-            const end = audioEl.buffered.end(audioEl.buffered.length - 1);
-            const ratio = Math.min(1, end / dur);
-            setProgress(ratio * 100);
-            if (ratio >= 0.999 || audioEl.readyState >= 4) finish();
-          }
-        };
-
-        audioEl.addEventListener("progress", update);
-        audioEl.addEventListener("loadedmetadata", update);
-        audioEl.addEventListener("canplaythrough", finish);
-        audioEl.addEventListener("error", finish);
+        audioEl.addEventListener("canplaythrough", finish, { once: true });
+        audioEl.addEventListener("error", finish, { once: true });
 
         audioEl.src = AUDIO_URL;
-        audioEl.play().catch(() => {});
-        pollId = setInterval(update, 250);
+        audioEl.play().catch(() => {
+          setTimeout(finish, 8000);
+        });
+
+        setTimeout(finish, 60000);
       });
 
       await new Promise((r) => setTimeout(r, 350));

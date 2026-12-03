@@ -1701,7 +1701,16 @@ textarea:focus { border-color: var(--accent-dim); }
   letter-spacing: .32em;
   font-weight: 650;
   color: var(--text);
-  text-transform: uppercase;
+  animation: bootFade 2s ease-in-out infinite alternate;
+}
+
+@keyframes bootFade {
+  0% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+
+.boot-percent {
+  display: none;
 }
 .boot-progress {
   width: 220px;
@@ -1711,19 +1720,27 @@ textarea:focus { border-color: var(--accent-dim); }
   overflow: hidden;
   position: relative;
 }
-.boot-progress-bar {
+.boot-progress {
+  width: 220px;
+  height: 2px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.boot-progress::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
   height: 100%;
-  width: 0%;
+  width: 40%;
   background: var(--accent);
   border-radius: 2px;
-  transition: width .25s ease;
-  box-shadow: 0 0 8px rgba(196,209,138,.5);
+  box-shadow: 0 0 8px rgba(196, 209, 138, .5);
+  animation: bootScan 1.6s cubic-bezier(.4, 0, .2, 1) infinite;
 }
-.boot-percent {
-  font-size: 9px;
-  letter-spacing: .2em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  min-width: 40px;
-  text-align: center;
+@keyframes bootScan {
+  0%   { left: -40%; }
+  100% { left: 100%; }
 }
