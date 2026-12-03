@@ -11,12 +11,12 @@
     Precision Floats — Generative Music & Interactive Digital Art
   </title>
 
-  <meta
-    name="description"
-    content="Precision Floats is an experimental generative music and interactive digital artwork by Mehrdad Nakhaei, exploring sound, mathematical structures, and controlled variation."
-  >
+  <meta name="description" content="An experimental generative music and interactive digital artwork by Mehrdad Nakhaei. Explore algorithmic composition, evolving musical performances, real-time audio visualization, and the intersection of sound, mathematics, and time.">
 
   <meta name="author" content="Mehrdad Nakhaei">
+
+  <meta property="og:image" content="https://mehrdadnka.github.io/precision-floats/assets/og-image.png">
+  <meta name="twitter:image" content="https://mehrdadnka.github.io/precision-floats/assets/og-image.png">
 
   <link
     rel="canonical"
@@ -43,6 +43,25 @@
     name="twitter:description"
     content="An experimental generative music and interactive digital artwork."
   >
+    
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "Precision Floats",
+    "alternateName": "Precision Floats — Generative Music & Interactive Digital Art",
+    "description": "An experimental generative music and interactive digital artwork exploring algorithmic composition, mathematical structures, and controlled variation.",
+    "author": {
+      "@type": "Person",
+      "name": "Mehrdad Nakhaei",
+      "url": "https://creativecodeart.com/@mehrdadnka"
+    },
+    "genre": ["Generative Music", "Algorithmic Composition", "Interactive Digital Art"],
+    "url": "https://mehrdadnka.github.io/precision-floats/",
+    "sameAs": "https://github.com/Mehrdadnka/precision-floats",
+    "inLanguage": "en"
+  }
+  </script>
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -90,7 +109,8 @@
 
     <nav class="floating-menu" id="floatingMenu">
       <button class="menu-item active" data-view="experience">Experience</button>
-      <button class="menu-item" data-view="listen">Listen</button>
+      <button class="menu-item" data-view="about">About</button>
+      <!-- <button class="menu-item" data-view="listen">Listen</button> -->
       <button class="menu-item" data-view="structure">Structure</button>
       <button class="menu-item" data-view="source">Source</button>
     </nav>
@@ -220,6 +240,52 @@
         </div>
       </section>
 
+      <section class="view" id="about">
+        <article class="panel about-panel">
+          <div class="panel-label">About / Concept</div>
+          <h2 class="about-title">Precision Floats</h2>
+
+          <p class="about-text">
+            <strong>Precision Floats</strong> is an experimental <strong>generative music</strong> and <strong>interactive digital artwork</strong> by Mehrdad Nakhaei. 
+            The project explores the intersection of mathematical structures, sound, time, and controlled variation — a web-based artistic environment where 
+            <strong>algorithmic composition</strong>, real-time audio visualization, and interaction coexist.
+          </p>
+
+          <p class="about-text">
+            The composition follows a stable temporal and harmonic framework — a defined cycle arrangement at <strong>86 BPM</strong> — while introducing 
+            controlled variations in each performance. The underlying structure remains recognizable; the melodic details drift and shift. 
+            This distinction between a <em>fixed framework</em> and a <em>variable performance</em> is the core of the work.
+          </p>
+
+          <p class="about-text">
+            This reflects a personal interpretation of life: victories within failures, and having everything while experiencing profound loneliness.
+          </p>
+
+          <h3 class="about-subtitle">Music & Composition</h3>
+          <ul class="about-list">
+            <li>Generative music composition with algorithmic variation</li>
+            <li>Cycle-based harmonic and temporal structure at 86 BPM</li>
+            <li>Integrated <a href="https://strudel.cc/" target="_blank" rel="noopener">Strudel</a> source — a JavaScript live-coding pattern language</li>
+            <li>Editable composition source for exploration and remixing</li>
+          </ul>
+
+          <h3 class="about-subtitle">Technology</h3>
+          <ul class="about-list">
+            <li>Web Audio API for real-time synthesis and signal shaping</li>
+            <li>Interactive EQ and volume controls</li>
+            <li>Real-time audio visualization</li>
+            <li>Built with JavaScript, HTML5, and CSS3</li>
+            <li>Offline-capable via Service Worker audio caching</li>
+          </ul>
+
+          <div class="about-footer">
+            <span>Type: Generative Music / Interactive Digital Art</span>
+            <span>Author: <a href="https://creativecodeart.com/@mehrdadnka" target="_blank" rel="noopener">Mehrdad Nakhaei</a></span>
+            <span>Source: <a href="https://github.com/Mehrdadnka/precision-floats" target="_blank" rel="noopener">GitHub</a></span>
+          </div>
+        </article>
+      </section>
+
       <section class="view" id="listen">
         <div class="listen-layout">
           <article class="panel player-panel">
@@ -296,7 +362,6 @@
     </main>
 
     <footer class="ui-footer">
-      <span>BY <a href="https://creativecodeart.com/@mehrdadnka" target="_blank">MEHRDADNKA</a></span>
       <span>&copy;2026</span>
     </footer>
   </div>
