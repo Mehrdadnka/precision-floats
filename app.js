@@ -25,66 +25,73 @@ const App = (() => {
     const audioEl = document.getElementById("audio");
     const AUDIO_URL = "assets/precision-floats-main.wav";
 
-    const setProgress = (v) => {
-      const val = Math.max(0, Math.min(100, v));
-      bar.style.width = val + "%";
-      pct.textContent = Math.round(val) + "%";
-    };
+    const isBot = /Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider/i.test(navigator.userAgent);
 
-    setProgress(0);
+    if (isBot) {
+      if (overlay) overlay.remove();
+    } else {
+      if (overlay) overlay.setAttribute("aria-hidden", "false");
 
-    let totalBytes = 0;
-    try {
-      const head = await fetch(AUDIO_URL, { method: "HEAD", cache: "no-cache" });
-      totalBytes = Number(head.headers.get("Content-Length")) || 0;
-    } catch (e) {}
-
-    await new Promise((resolve) => {
-      audioEl.muted = true;
-      audioEl.preload = "auto";
-
-      let settled = false;
-      let pollId = null;
-
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        if (pollId) clearInterval(pollId);
-        audioEl.pause();
-        audioEl.currentTime = 0;
-        audioEl.muted = false;
-        setProgress(100);
-        resolve();
+      const setProgress = (v) => {
+        if (!bar || !pct) return;
+        const val = Math.max(0, Math.min(100, v));
+        bar.style.width = val + "%";
+        pct.textContent = Math.round(val) + "%";
       };
 
-      const update = () => {
-        if (settled) return;
+      setProgress(0);
 
-        const dur = audioEl.duration;
-        if (dur && isFinite(dur) && dur > 0 && audioEl.buffered.length > 0) {
-          const end = audioEl.buffered.end(audioEl.buffered.length - 1);
-          const ratio = Math.min(1, end / dur);
-          if (totalBytes > 0) setProgress(ratio * 100);
-          else setProgress(ratio * 100);
-          if (ratio >= 0.999 || audioEl.readyState >= 4) finish();
-        }
-      };
+      let totalBytes = 0;
+      try {
+        const head = await fetch(AUDIO_URL, { method: "HEAD", cache: "no-cache" });
+        totalBytes = Number(head.headers.get("Content-Length")) || 0;
+      } catch (e) {}
 
-      audioEl.addEventListener("progress", update);
-      audioEl.addEventListener("loadedmetadata", update);
-      audioEl.addEventListener("canplaythrough", finish);
-      audioEl.addEventListener("error", finish);
+      await new Promise((resolve) => {
+        audioEl.muted = true;
+        audioEl.preload = "auto";
 
-      audioEl.src = AUDIO_URL;
+        let settled = false;
+        let pollId = null;
 
-      audioEl.play().catch(() => {});
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          if (pollId) clearInterval(pollId);
+          audioEl.pause();
+          audioEl.currentTime = 0;
+          audioEl.muted = false;
+          setProgress(100);
+          resolve();
+        };
 
-      pollId = setInterval(update, 250);
-    });
+        const update = () => {
+          if (settled) return;
+          const dur = audioEl.duration;
+          if (dur && isFinite(dur) && dur > 0 && audioEl.buffered.length > 0) {
+            const end = audioEl.buffered.end(audioEl.buffered.length - 1);
+            const ratio = Math.min(1, end / dur);
+            setProgress(ratio * 100);
+            if (ratio >= 0.999 || audioEl.readyState >= 4) finish();
+          }
+        };
 
-    await new Promise((r) => setTimeout(r, 350));
-    overlay.classList.add("is-done");
-    setTimeout(() => overlay.remove(), 900);
+        audioEl.addEventListener("progress", update);
+        audioEl.addEventListener("loadedmetadata", update);
+        audioEl.addEventListener("canplaythrough", finish);
+        audioEl.addEventListener("error", finish);
+
+        audioEl.src = AUDIO_URL;
+        audioEl.play().catch(() => {});
+        pollId = setInterval(update, 250);
+      });
+
+      await new Promise((r) => setTimeout(r, 350));
+      if (overlay) {
+        overlay.classList.add("is-done");
+        setTimeout(() => overlay.remove(), 900);
+      }
+    }
 
     Playback.bind(audioEl);
 
