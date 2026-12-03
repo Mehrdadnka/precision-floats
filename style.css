@@ -126,27 +126,27 @@ button { color: inherit; cursor: pointer; }
 .brand-text { display: flex; flex-direction: column; gap: 3px; pointer-events: none; user-select: none; }
 .brand-title { font-size: 12px; letter-spacing: .22em; font-weight: 650; }
 .brand-sub { color: var(--muted); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
-
 .menu-toggle {
   width: 44px;
   height: 44px;
+  position: relative;
   display: grid;
   place-items: center;
-  gap: 0;
-  padding: 0;
+}
 
+.menu-toggle {
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
 
-  background: color-mix(in srgb, var(--primary) 78%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: var(--primary);
+  backdrop-filter: var(--backdrop);
+  -webkit-backdrop-filter: var(--webbackdrop);
 
-  box-shadow:
-    0 4px 18px rgba(0, 0, 0, .12),
-    inset 0 1px 0 rgba(255, 255, 255, .035);
+  box-shadow: var(--shadow-primary);
 
   cursor: pointer;
+
   transition:
     border-color .3s ease,
     background .3s ease,
@@ -156,76 +156,131 @@ button { color: inherit; cursor: pointer; }
 
 .menu-toggle:hover {
   border-color: var(--accent-dim);
-  background: color-mix(in srgb, var(--primary) 65%, var(--accent) 8%);
-  box-shadow:
-    0 6px 24px rgba(0, 0, 0, .18);
 }
 
 .menu-toggle:active {
   transform: scale(.94);
 }
 
+
 .menu-toggle span {
   position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #ffffff37;
+
   display: block;
-  width: 18px;
-  height: 1.55px;
-  margin: 0;
-  border-radius: 2px;
-  background: var(--soft);
-  transition:
-    transform .35s cubic-bezier(.2, .8, .2, 1),
-    opacity .2s ease,
-    width .3s ease,
-    height .3s,
-    background .3s ease;
+  pointer-events: none;
+   transition:
+    transform .55s cubic-bezier(.2, .8, .2, 1),
+    opacity .35s ease,
+    width .35s ease,
+    height .35s ease,
+    background .35s ease;
 }
 
+/* Five points */
+
+.menu-toggle i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+
+  border-radius: 50%;
+  background: var(--soft);
+
+  transform: translate(-50%, -50%);
+
+  transition:
+    transform .55s cubic-bezier(.2, .8, .2, 1),
+    opacity .35s ease,
+    width .35s ease,
+    height .35s ease,
+    background .35s ease;
+}
+
+.menu-toggle i:nth-child(1) {
+  left: 0;
+  top: 0;
+
+}
+
+.menu-toggle i:nth-child(2) {
+  left: 100%;
+  top: 0;
+}
+
+.menu-toggle i:nth-child(3) {
+  left: 0;
+  top: 100%;
+}
+
+.menu-toggle i:nth-child(4) {
+  left: 100%;
+  top: 100%;
+}
+
+.menu-toggle i:nth-child(5) {
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Layer transformations */
+
 .menu-toggle span:nth-child(1) {
-  transform: translateY(-7px) translateX(6px);
+  transform: rotate(0deg);
 }
 
 .menu-toggle span:nth-child(2) {
-  transform: translateY(0) translateX(-12px);
-  width: 16px;
-  justify-self: end;
+  transform: rotate(30deg);
 }
 
-.menu-toggle span:nth-child(3) {
-  transform: translateY(7px) translateX(2px);
-  width: 28px;
+.menu-toggle span:nth-child(3),
+.mark span:nth-child(3) {
+  transform: rotate(-30deg);
+}
+
+
+.menu-toggle:hover span:nth-child(1) {
+  transform: rotate(45deg) scale(.9);
 }
 
 .menu-toggle:hover span:nth-child(2) {
-  width: 28px;
-  transform: translateX(-7.5px);
+  transform: rotate(90deg) scale(0.9);
 }
-.menu-toggle:hover span:nth-child(1) {
-  width: 28px;
-  transform: translateX(0px) translateY(-7px);
-}
-.menu-toggle.open:hover span:nth-child(1) {
-  width: 18px;
-}
+
 .menu-toggle:hover span:nth-child(3) {
-  transform: translateX(0px) translateY(7px);
+  transform: rotate(0deg) scale(0.9);
 }
+
+.menu-toggle.open {
+  border-color: var(--accent-dim);
+}
+
 .menu-toggle.open span:nth-child(1) {
-  transform: translateY(0.5px) rotate(45deg);
+  transform: rotate(90deg) scale(.35);
 }
 
 .menu-toggle.open span:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
+  transform: rotate(90deg) scale(1);
 }
 
 .menu-toggle.open span:nth-child(3) {
-  transform: translateY(1px) rotate(-45deg);
-  width: 18px;
+  transform: rotate(-90deg) scale(.65);
 }
 
-.menu-toggle.open span {
+.menu-toggle.open i,
+.menu-toggle:hover i {
+  width: 5px;
+  height: 5px;
   background: var(--accent);
+}
+.menu-toggle.open i:nth-child(5),
+.menu-toggle:hover i:nth-child(5){
+  opacity: 1;
+  visibility: visible;
 }
 
 .menu-toggle:focus-visible {
@@ -235,11 +290,12 @@ button { color: inherit; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .menu-toggle,
-  .menu-toggle span {
-    transition: none;
+  .menu-toggle *,
+  .mark * {
+    animation: none !important;
+    transition: none !important;
   }
 }
-
 .floating-menu {
   position: absolute;
   top: calc(clamp(18px, 3vw, 36px) + 58px);
