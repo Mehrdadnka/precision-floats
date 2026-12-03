@@ -1287,8 +1287,8 @@ textarea:focus { border-color: var(--accent-dim); }
   direction: rtl;
   width: 3px;
   height: 30%;
-  -webkit-appearance: slider-vertical;
-  appearance: slider-vertical;
+  -webkit-appearance: none;
+  appearance: none;
   background: #3a4035;
   border-radius: 2px;
   outline: none;

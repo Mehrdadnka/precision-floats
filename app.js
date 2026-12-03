@@ -14,106 +14,92 @@ import VizControl from './components/vizControl.js'
 import GlyphField from './components/glyphField.js'
 
 const App = (() => {
-  async function boot() {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(console.error);
-    }
+async function boot() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  }
 
-    const overlay = document.getElementById("bootOverlay");
-    const bar = document.getElementById("bootProgressBar");
-    const pct = document.getElementById("bootPercent");
-    const audioEl = document.getElementById("audio");
-    const AUDIO_URL = "assets/precision-floats-main.wav";
+  const overlay = document.getElementById("bootOverlay");
+  const audioEl = document.getElementById("audio");
+  const AUDIO_URL = "assets/precision-floats-main.wav";
 
-    const isBot = /Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider/i.test(navigator.userAgent);
+  const isBot = /Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider/i.test(navigator.userAgent);
 
-    if (isBot) {
-      if (overlay) overlay.remove();
-    } else {
-      if (overlay) overlay.setAttribute("aria-hidden", "false");
+  if (isBot) {
+    if (overlay) overlay.remove();
+  } else {
+    if (overlay) overlay.setAttribute("aria-hidden", "false");
 
-      const setProgress = (v) => {
-        if (!bar || !pct) return;
-        const val = Math.max(0, Math.min(100, v));
-        bar.style.width = val + "%";
-        pct.textContent = Math.round(val) + "%";
-      };
-
-      setProgress(0);
-
-      let totalBytes = 0;
-      try {
-        const head = await fetch(AUDIO_URL, { method: "HEAD", cache: "no-cache" });
-        totalBytes = Number(head.headers.get("Content-Length")) || 0;
-      } catch (e) {}
-
+    try {
+      const tempAudio = new Audio();
+      tempAudio.preload = "auto";
+      tempAudio.muted = true;
+      tempAudio.src = AUDIO_URL;
+      
       await new Promise((resolve) => {
-        audioEl.muted = true;
-        audioEl.preload = "auto";
-
         let settled = false;
         const finish = () => {
           if (settled) return;
           settled = true;
-          audioEl.pause();
-          audioEl.currentTime = 0;
-          audioEl.muted = false;
+          tempAudio.removeEventListener("canplaythrough", finish);
+          tempAudio.removeEventListener("error", finish);
           resolve();
         };
 
-        audioEl.addEventListener("canplaythrough", finish, { once: true });
-        audioEl.addEventListener("error", finish, { once: true });
-
-        audioEl.src = AUDIO_URL;
-        audioEl.play().catch(() => {
-          setTimeout(finish, 8000);
-        });
-
+        tempAudio.addEventListener("canplaythrough", finish, { once: true });
+        tempAudio.addEventListener("error", finish, { once: true });
+        tempAudio.play().catch(() => setTimeout(finish, 8000));
         setTimeout(finish, 60000);
       });
 
-      await new Promise((r) => setTimeout(r, 350));
-      if (overlay) {
-        overlay.classList.add("is-done");
-        setTimeout(() => overlay.remove(), 900);
-      }
+      tempAudio.pause();
+      tempAudio.src = "";
+    } catch (e) {
+      console.warn("Preload failed:", e);
     }
 
-    Playback.bind(audioEl);
-
-    const unlock = async () => {
-      await AudioGraph.ensure(audioEl);
-      document.removeEventListener("pointerdown", unlock);
-    };
-    document.addEventListener("pointerdown", unlock, { once: true });
-
-    UI.init();
-    Player.init();
-    MiniPlayer.init();
-    Visualizer.attach(document.getElementById("visualizer"));
-    Timeline.init();
-    SourceCopy.init();
-    TypewriterPanel.init();
-    EQControl.init();
-    VizControl.init();
-
-    const glyphHost = document.getElementById("glyphHost");
-    if (glyphHost) {
-      const graph = AudioGraph.get();
-      GlyphField.attach(glyphHost, graph.analyser);
-      Playback.subscribe((snap) => {
-        if (!snap.paused && !snap.ended) {
-          const g = AudioGraph.get();
-          if (g.analyser) GlyphField.setAnalyser(g.analyser);
-        }
-      });
+    await new Promise((r) => setTimeout(r, 350));
+    if (overlay) {
+      overlay.classList.add("is-done");
+      setTimeout(() => overlay.remove(), 900);
     }
-
-    await SourceLoader.inject();
-    Tips.init();
-
-    window.addEventListener("resize", () => Visualizer.handleResize());
   }
+
+  Playback.bind(audioEl);
+
+  const unlock = async () => {
+    await AudioGraph.ensure(audioEl);
+    document.removeEventListener("pointerdown", unlock);
+  };
+  document.addEventListener("pointerdown", unlock, { once: true });
+
+  UI.init();
+  Player.init();
+  MiniPlayer.init();
+  Visualizer.attach(document.getElementById("visualizer"));
+  Timeline.init();
+  SourceCopy.init();
+  TypewriterPanel.init();
+  EQControl.init();
+  VizControl.init();
+
+  const glyphHost = document.getElementById("glyphHost");
+  if (glyphHost) {
+    const graph = AudioGraph.get();
+    GlyphField.attach(glyphHost, graph.analyser);
+    Playback.subscribe((snap) => {
+      if (!snap.paused && !snap.ended) {
+        const g = AudioGraph.get();
+        if (g.analyser) GlyphField.setAnalyser(g.analyser);
+      }
+    });
+  }
+
+  await SourceLoader.inject();
+  Tips.init();
+
+  window.addEventListener("resize", () => Visualizer.handleResize());
+}
   return { boot };
 })();
 

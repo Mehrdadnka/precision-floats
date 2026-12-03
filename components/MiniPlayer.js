@@ -65,6 +65,7 @@ const MiniPlayer = (() => {
     Playback.setSeeking(false);
   }
 
+
   function init() {
     playBtn = document.getElementById("miniPlay");
     stopBtn = document.getElementById("miniStop");
@@ -80,7 +81,7 @@ const MiniPlayer = (() => {
     repeatBtn.addEventListener("click", onRepeat);
     seek.addEventListener("input", onSeekInput);
     seek.addEventListener("change", onSeekCommit);
-    seek.addEventListener("pointerup", onSeekCommit);
+    // seek.addEventListener("pointerup", onSeekCommit);
 
     Playback.subscribe(render);
   }

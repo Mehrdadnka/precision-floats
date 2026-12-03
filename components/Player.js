@@ -73,6 +73,11 @@ const Player = (() => {
     const ratio = Number(progressSeek.value) / 1000;
     Playback.seekToRatio(ratio);
     Playback.setSeeking(false);
+
+    const state = Playback.getState();
+    if (!state.paused) {
+      setTimeout(() => Playback.play(), 50);
+    }
   }
 
   function init() {
@@ -96,7 +101,7 @@ const Player = (() => {
 
     progressSeek.addEventListener("input", onSeekInput);
     progressSeek.addEventListener("change", onSeekCommit);
-    progressSeek.addEventListener("pointerup", onSeekCommit);
+    // progressSeek.addEventListener("pointerup", onSeekCommit);
 
     Playback.subscribe(render);
 
