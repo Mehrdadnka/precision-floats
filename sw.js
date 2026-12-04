@@ -1,5 +1,5 @@
 (() => {
-  const CACHE_NAME = "precision-floats-audio-v3";
+  const CACHE_NAME = "precision-floats-v1";
   const inflight = new Map();
 
   const isAudio = (url) =>
@@ -96,7 +96,7 @@
           Promise.all(
             keys
               .filter((key) =>
-                key.startsWith("precision-floats-audio-") &&
+                key.startsWith("precision-floats-") &&
                 key !== CACHE_NAME
               )
               .map((key) => caches.delete(key))
