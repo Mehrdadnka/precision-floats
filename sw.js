@@ -1,5 +1,5 @@
 (() => {
-  const CACHE_NAME = "pf-audio-v1";
+  const CACHE_NAME = "pf-audio-v2";
   const inflight = new Map();
 
   const isAudio = (url) =>
