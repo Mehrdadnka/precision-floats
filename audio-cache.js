@@ -4,7 +4,7 @@
   if (!localStorage.getItem(WIPE_KEY)) {
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(k => k.startsWith("precision-floats-"))
+        keys.filter(k => k.startsWith("pf-audio-"))
             .map(k => caches.delete(k))
       )
     ).then(() => {
