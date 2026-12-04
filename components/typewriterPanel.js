@@ -2,6 +2,7 @@ const TypewriterPanel = (() => {
   const LINES = [
     "The work is fixed. The performance isn't.",
     "Repetition changes.",
+    "The system has become an impression.",
     "Nothing repeats exactly.",
     "Silence belongs here.",
     "Between the rules, something breathes.",
