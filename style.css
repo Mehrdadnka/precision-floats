@@ -874,7 +874,8 @@ button { color: inherit; cursor: pointer; }
   font-variant-numeric: tabular-nums;
 }
 
-.structure-note {
+.structure-note,
+.about-note {
   margin-top: auto;
   padding-top: 20px;
   color: var(--muted);
@@ -1771,7 +1772,6 @@ textarea:focus { border-color: var(--accent-dim); }
   color: var(--soft);
   margin: 0;
 }
-
 @media (max-width: 720px) {
   .about-panel {
     padding: 16px;
