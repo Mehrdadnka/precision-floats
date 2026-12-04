@@ -1,5 +1,5 @@
 (() => {
-  const CACHE_NAME = "precision-floats-v1";
+  const CACHE_NAME = "precision-floats-v2";
   const inflight = new Map();
 
   const isAudio = (url) =>
