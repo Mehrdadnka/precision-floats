@@ -21,7 +21,7 @@ async function boot() {
 
   const overlay = document.getElementById("bootOverlay");
   const audioEl = document.getElementById("audio");
-  const AUDIO_URL = "assets/precision-floats-main.wav";
+  const AUDIO_URL = "assets/precision-floats-main.mp3";
 
   const isBot = /Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider/i.test(navigator.userAgent);
 
