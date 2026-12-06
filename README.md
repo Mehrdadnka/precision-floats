@@ -129,7 +129,7 @@ Software
 
 The project's original software source code is released under the MIT License.
 
-See "LICENSE" (./LICENSE).
+See [LICENSE](./LICENSE).
 
 Artwork & Music
 
@@ -137,7 +137,7 @@ The artistic content of Precision Floats, including its original musical composi
 
 You are free to share, remix, adapt, and use the licensed material commercially, provided that you give appropriate credit and distribute adaptations under the same license.
 
-See "LICENSE-ARTWORK" (./LICENSE-ARTWORK).
+See [LICENSE-ARTWORK](./LICENSE-ARTWORK).
 
 Third-party materials and components remain subject to their respective licenses.
 
