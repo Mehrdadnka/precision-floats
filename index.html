@@ -399,27 +399,21 @@
       <section class="view" id="structure">
         <article class="panel structure-panel">
           <div class="panel-label">Composition map / Cycle arrangement</div>
-          <p class="structure-intro">A stable temporal framework with controlled variation.</p>
-          <div class="timeline" id="timeline" aria-label="Cycle arrangement"></div>
-          <div class="legend">
-            <span><i style="--c:#68714c"></i>Intro</span>
-            <span><i style="--c:#89945d"></i>Drums</span>
-            <span><i style="--c:#a7b477"></i>Main</span>
-            <span><i style="--c:#d1d9a1"></i>Variation</span>
-            <span><i style="--c:#59634a"></i>Silence</span>
-            <span><i style="--c:#77825a"></i>Outro</span>
+          <p class="structure-intro">Two tempo layers running in parallel — 86/4 rhythmic grid and 86/16 harmonic grid.</p>
+
+          <div class="structure-tabs" role="tablist">
+            <button class="structure-tab active" data-layer="rhythm" role="tab">86/4 · Rhythm</button>
+            <button class="structure-tab" data-layer="harmony" role="tab">86/16 · Harmony</button>
           </div>
-          <div class="section-list">
-            <div class="section-row"><span>01 / Silence</span><span>02 cycles</span></div>
-            <div class="section-row"><span>02 / Drum intro</span><span>06 cycles</span></div>
-            <div class="section-row"><span>03 / Main A</span><span>08 cycles</span></div>
-            <div class="section-row"><span>04 / Main B</span><span>08 cycles</span></div>
-            <div class="section-row"><span>05 / Breakdown</span><span>04 cycles</span></div>
-            <div class="section-row"><span>06 / Main C</span><span>05 cycles</span></div>
-            <div class="section-row"><span>07 / Silence</span><span>07 cycles</span></div>
-            <div class="section-row"><span>08 / Drum outro</span><span>06 cycles</span></div>
-            <div class="section-row"><span>09 / Silence</span><span>10 cycles</span></div>
-          </div>
+
+          <div class="timeline" id="timeline" data-layer="rhythm" aria-label="Rhythm cycle arrangement"></div>
+
+          <div class="legend" id="legend"></div>
+
+          <div class="section-list" id="sectionList"></div>
+          
+          <div class="structure-hint">For Strudel export: render 78 cycles at 86/4 to capture the full composition including harmonic tail.</div>
+
           <div class="structure-note">The work is fixed. The performance isn't.</div>
         </article>
       </section>

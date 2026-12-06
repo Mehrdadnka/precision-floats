@@ -2,24 +2,75 @@
 import Playback from "./playback.js";
 
 const Timeline = (() => {
-  const SECTIONS = [
-    { count: 2, type: "intro",     label: "Silence" },
-    { count: 6, type: "drums",     label: "Drum intro" },
-    { count: 8, type: "main",      label: "Main A" },
-    { count: 8, type: "main",      label: "Main B" },
-    { count: 4, type: "variation", label: "Variation" },
-    { count: 5, type: "main",      label: "Main C" },
-    { count: 7, type: "silence",   label: "Silence" },
-    { count: 6, type: "outro",     label: "Drum outro" },
-    { count: 10, type: "silence",  label: "Silence" }
-  ];
+  const BPM = 86;
+  const RHYTHM_CYCLE_SECONDS = 60 / BPM * 4;
+  const HARMONY_CYCLE_SECONDS = 60 / BPM * 16;
 
-  const TOTAL_CYCLES = SECTIONS.reduce((n, s) => n + s.count, 0);
+  const LAYERS = {
+    rhythm: {
+      totalCycles: 56,
+      cycleSeconds: RHYTHM_CYCLE_SECONDS,
+      sections: [
+        { count: 2, type: "intro", label: "Silence" },
+        { count: 6, type: "drums", label: "Drum intro" },
+        { count: 8, type: "main", label: "Main A" },
+        { count: 8, type: "main", label: "Main B" },
+        { count: 4, type: "variation", label: "Breakdown" },
+        { count: 5, type: "main", label: "Main C" },
+        { count: 7, type: "silence", label: "Silence" },
+        { count: 6, type: "outro", label: "Drum outro" },
+        { count: 10, type: "silence", label: "Silence" }
+      ]
+    },
+    harmony: {
+      totalCycles: 14,
+      cycleSeconds: HARMONY_CYCLE_SECONDS,
+      sections: [
+        { count: 5, type: "intro", label: "Harmonic intro" },
+        { count: 1, type: "main", label: "C minor / Ab / F" },
+        { count: 1, type: "main", label: "C minor / Ab / F" },
+        { count: 1, type: "variation", label: "Modal shift" },
+        { count: 1, type: "main", label: "Ninth color" },
+        { count: 1, type: "silence", label: "Harmonic rest" },
+        { count: 3, type: "outro", label: "Outro harmony" },
+        { count: 1, type: "silence", label: "Silence" }
+      ]
+    }
+  };
 
-  const CYCLES = (() => {
+  const LEGENDS = {
+    rhythm: [
+      { c: "#68714c", label: "Intro" },
+      { c: "#89945d", label: "Drums" },
+      { c: "#a7b477", label: "Main" },
+      { c: "#d1d9a1", label: "Variation" },
+      { c: "#59634a", label: "Silence" },
+      { c: "#77825a", label: "Outro" }
+    ],
+    harmony: [
+      { c: "#4f5a7a", label: "Intro" },
+      { c: "#6d7ea3", label: "Harmonic" },
+      { c: "#8fa4c9", label: "Variation" },
+      { c: "#59634a", label: "Silence" },
+      { c: "#7a8fb5", label: "Outro" }
+    ]
+  };
+
+  let currentLayer = "rhythm";
+  let cells = [];
+  let currentCycle = -1;
+  let liveLabelEl = null;
+  let pendingSeekCycle = -1;
+  let activeUnsubscribe = null;
+  let cachedCycles = {};
+
+  function getLayer() { return LAYERS[currentLayer]; }
+
+  function getCycles(layer) {
+    if (cachedCycles[layer]) return cachedCycles[layer];
     const out = [];
     let sectionStart = 0;
-    SECTIONS.forEach((sec, sIdx) => {
+    LAYERS[layer].sections.forEach((sec, sIdx) => {
       for (let i = 0; i < sec.count; i++) {
         out.push({
           index: out.length,
@@ -32,16 +83,14 @@ const Timeline = (() => {
       }
       sectionStart += sec.count;
     });
+    cachedCycles[layer] = out;
     return out;
-  })();
-
-  let cells = [];
-  let currentCycle = -1;
-  let liveLabelEl = null;
-  let pendingSeekCycle = -1;
+  }
 
   function seekToCycle(index) {
+    const layer = getLayer();
     const snap = Playback.getState();
+
     if (!snap.duration) {
       pendingSeekCycle = index;
       const audio = Playback.getAudio();
@@ -51,7 +100,9 @@ const Timeline = (() => {
       }
       return;
     }
-    Playback.seekToRatio(index / TOTAL_CYCLES);
+
+    const targetTime = Math.min(index * layer.cycleSeconds, snap.duration - 0.5);
+    Playback.seekToTime(targetTime);
     if (snap.paused) Playback.play();
   }
 
@@ -76,8 +127,8 @@ const Timeline = (() => {
       if (index < 0) {
         liveLabelEl.textContent = "—";
       } else {
-        const c = CYCLES[index];
-        liveLabelEl.textContent = `${c.label} · cycle ${index + 1}/${TOTAL_CYCLES}`;
+        const c = getCycles(currentLayer)[index];
+        liveLabelEl.textContent = `${c.label} · ${index + 1}/${getLayer().totalCycles}`;
       }
     }
   }
@@ -91,13 +142,34 @@ const Timeline = (() => {
     if (liveLabelEl) liveLabelEl.textContent = "—";
   }
 
+  function renderLegend() {
+    const el = document.getElementById("legend");
+    if (!el) return;
+    const items = LEGENDS[currentLayer] || LEGENDS.rhythm;
+    el.innerHTML = items.map(i => `<span><i style="--c:${i.c}"></i>${i.label}</span>`).join("");
+  }
+
+  function bindCell(cell, index) {
+    const handle = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      seekToCycle(index);
+    };
+    cell.addEventListener("click", handle);
+    cell.addEventListener("touchend", handle, { passive: false });
+  }
+
   function buildTimeline() {
     const container = document.getElementById("timeline");
     if (!container) return;
+    const layer = getLayer();
+    const cycles = getCycles(currentLayer);
     container.innerHTML = "";
+    container.dataset.layer = currentLayer;
+    container.style.gridTemplateColumns = `repeat(${layer.totalCycles}, minmax(0, 1fr))`;
     cells = [];
 
-    CYCLES.forEach(cycle => {
+    cycles.forEach(cycle => {
       const cell = document.createElement("i");
       cell.className = `cycle ${cycle.type}`;
       cell.title = `${cycle.label} · cycle ${cycle.index + 1}`;
@@ -110,25 +182,35 @@ const Timeline = (() => {
       cell.style.setProperty("--mid", 0);
       cell.style.setProperty("--treble", 0);
 
-      cell.addEventListener("click", () => seekToCycle(cycle.index));
+      bindCell(cell, cycle.index);
       container.appendChild(cell);
       cells.push(cell);
     });
+
+    renderLegend();
   }
 
-  function bindSectionRows() {
-    const rows = document.querySelectorAll(".structure-panel .section-row");
-    if (!rows.length) return;
-
+  function buildSectionList() {
+    const list = document.getElementById("sectionList");
+    if (!list) return;
+    const layer = getLayer();
+    list.innerHTML = "";
     let cursor = 0;
-    rows.forEach((row, i) => {
-      const sec = SECTIONS[i];
-      if (!sec) return;
-      row.dataset.cycle = cursor;
-      row.dataset.endCycle = cursor + sec.count - 1;
-      row.title = `Seek to ${sec.label} (cycle ${cursor + 1})`;
+    layer.sections.forEach((sec, i) => {
+      const row = document.createElement("div");
+      row.className = "section-row";
+      const startCycle = cursor;
+      row.innerHTML = `<span>${String(i + 1).padStart(2, "0")} / ${sec.label}</span><span>${String(sec.count).padStart(2, "0")} cycles</span>`;
       row.style.cursor = "pointer";
-      row.addEventListener("click", () => seekToCycle(cursor));
+      row.title = `Seek to ${sec.label}`;
+      const handle = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        seekToCycle(startCycle);
+      };
+      row.addEventListener("click", handle);
+      row.addEventListener("touchend", handle, { passive: false });
+      list.appendChild(row);
       cursor += sec.count;
     });
   }
@@ -154,27 +236,58 @@ const Timeline = (() => {
     row.appendChild(liveLabelEl);
   }
 
-  function init() {
-    buildTimeline();
-    bindSectionRows();
-    ensureLiveLabel();
-
-    Playback.subscribe(snap => {
+  function subscribeActive() {
+    if (activeUnsubscribe) activeUnsubscribe();
+    activeUnsubscribe = Playback.subscribe(snap => {
       if (pendingSeekCycle >= 0 && snap.duration > 0) {
         const idx = pendingSeekCycle;
         pendingSeekCycle = -1;
-        Playback.seekToRatio(idx / TOTAL_CYCLES);
+        Playback.seekToTime(Math.min(idx * getLayer().cycleSeconds, snap.duration - 0.5));
         if (snap.paused) Playback.play();
       }
 
       if (snap.duration > 0) {
-        const ratio = snap.currentTime / snap.duration;
-        const idx = Math.min(TOTAL_CYCLES - 1, Math.floor(ratio * TOTAL_CYCLES));
+        const layer = getLayer();
+        const idx = Math.min(
+          layer.totalCycles - 1,
+          Math.max(0, Math.floor(snap.currentTime / layer.cycleSeconds))
+        );
         setPlaying(idx);
       } else {
         setPlaying(-1);
       }
     });
+  }
+
+  function switchLayer(layer) {
+    if (!LAYERS[layer] || layer === currentLayer) return;
+    if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
+    currentLayer = layer;
+    currentCycle = -1; 
+    clearHighlight();
+    document.querySelectorAll(".structure-tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.layer === layer);
+    });
+    buildTimeline();
+    buildSectionList();
+    subscribeActive();
+  }
+
+  function bindTabs() {
+    document.querySelectorAll(".structure-tab").forEach(tab => {
+      tab.addEventListener("click", (e) => {
+        e.preventDefault();
+        switchLayer(tab.dataset.layer);
+      });
+    });
+  }
+
+  function init() {
+    buildTimeline();
+    buildSectionList();
+    ensureLiveLabel();
+    bindTabs();
+    subscribeActive();
   }
 
   function getActiveCell() {
@@ -187,9 +300,9 @@ const Timeline = (() => {
     clearHighlight,
     seekToCycle,
     getActiveCell,
-    TOTAL_CYCLES,
-    SECTIONS
+    get TOTAL_CYCLES() { return getLayer().totalCycles; },
+    get SECTIONS() { return getLayer().sections; }
   };
 })();
 
-export default Timeline
+export default Timeline;
