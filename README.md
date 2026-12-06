@@ -120,26 +120,31 @@ You can explore the repository, inspect the composition source, and experiment w
 - "Strudel" (https://strudel.cc/)
 
 ---
-
 Licensing
 
 Precision Floats uses separate licenses for its software and artistic content.
 
-Software
-
-The project's original software source code is released under the MIT License.
-
-See [LICENSE](./LICENSE).
-
 Artwork & Music
 
-The artistic content of Precision Floats, including its original musical composition, sound recordings, and generative composition source, is released under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+The original musical composition, sound recordings, and musical
+composition source are licensed under
+[Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
 
-You are free to share, remix, adapt, and use the licensed material commercially, provided that you give appropriate credit and distribute adaptations under the same license.
+You are free to share, adapt, remix, and use these materials
+commercially, provided that you give appropriate attribution
+and distribute adaptations under the same license.
 
 See [LICENSE-ARTWORK](./LICENSE-ARTWORK).
 
-Third-party materials and components remain subject to their respective licenses.
+Software
+
+The original software source code is licensed under the MIT License.
+
+See [LICENSE](./LICENSE).
+
+Third-party libraries, samples, and other materials remain
+subject to their respective licenses.
 
 ---
 
