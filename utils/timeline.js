@@ -125,10 +125,10 @@ const Timeline = (() => {
     }
     if (liveLabelEl) {
       if (index < 0) {
-        liveLabelEl.textContent = "—";
+        liveLabelEl.innerHTML = "—";
       } else {
         const c = getCycles(currentLayer)[index];
-        liveLabelEl.textContent = `${c.label} · ${index + 1}/${getLayer().totalCycles}`;
+        liveLabelEl.innerHTML = `<span class="live-label">${c.label} · </span>${index + 1}/${getLayer().totalCycles}`;
       }
     }
   }
