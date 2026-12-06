@@ -1869,3 +1869,121 @@ textarea:focus { border-color: var(--accent-dim); }
     overflow: hidden;
   }
 }
+.about-license {
+  position: relative;
+  margin-top: 34px;
+  padding: 22px 24px;
+  border: 1px solid rgba(167, 180, 119, 0.18);
+  border-left: 2px solid rgba(167, 180, 119, 0.65);
+  background: rgba(167, 180, 119, 0.035);
+  overflow: hidden;
+}
+
+.about-license::after {
+  content: "CC BY-SA 4.0";
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: rgba(167, 180, 119, 0.22);
+  pointer-events: none;
+}
+
+.about-license .license-label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #89945d;
+}
+
+.about-license h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  color: #d1d9a1;
+}
+
+.about-license p {
+  max-width: 680px;
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.9;
+  color: rgba(220, 222, 205, 0.65);
+}
+
+.about-license .license-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+  padding: 7px 11px;
+  border: 1px solid rgba(167, 180, 119, 0.22);
+  background: rgba(167, 180, 119, 0.06);
+  color: #c1cc91;
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.about-license .license-permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0 16px;
+}
+
+.about-license .license-permissions span {
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  color: rgba(220, 222, 205, 0.65);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+}
+
+.about-license .license-link {
+  display: inline-block;
+  margin-top: 2px;
+  color: #a7b477;
+  font-size: 11px;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(167, 180, 119, 0.3);
+  padding-bottom: 3px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.about-license .license-link:hover {
+  color: #d1d9a1;
+  border-color: #d1d9a1;
+}
+
+@media (max-width: 720px) {
+  .about-license {
+    margin-top: 26px;
+    padding: 18px 16px;
+  }
+
+  .about-license::after {
+    right: 12px;
+    top: 14px;
+    font-size: 9px;
+  }
+
+  .about-license h3 {
+    font-size: 14px;
+  }
+
+  .about-license p {
+    font-size: 11px;
+  }
+
+  .about-license .license-permissions {
+    gap: 5px;
+  }
+}
