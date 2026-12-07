@@ -31,7 +31,7 @@ const Timeline = (() => {
         { count: 1, type: "variation", label: "Modal shift" },
         { count: 1, type: "main", label: "Ninth color" },
         { count: 1, type: "silence", label: "Harmonic rest" },
-        { count: 2, type: "main", label: "C minor / Ab / F  / Ninth color" },
+        { count: 2, type: "main", label: "C minor / Ab / F / Ninth color" },
         { count: 3, type: "outro", label: "Outro harmony" },
         { count: 2, type: "silence",   label: "Silence + last sequence (modal closure)" }
       ]
