@@ -150,15 +150,16 @@ subject to their respective licenses.
 
 Project Information
 
-| 
-Title| Precision Floats
-Creator| Mehrdad Nakhaei
-Category| Generative Music / Interactive Digital Art
-Format| Interactive Web Artwork
-Tempo| 86 BPM
-Composition Language| Strudel
-Software License| AGPL-3.0-or-later
-Artwork License| CC BY-SA 4.0
+| | |
+|---|---|
+| Title | Precision Floats |
+| Creator | Mehrdad Nakhaei |
+| Category | Generative Music / Interactive Digital Art |
+| Format | Interactive Web Artwork |
+| Tempo | 86 BPM |
+| Composition Language | Strudel |
+| Software License | AGPL-3.0-or-later |
+| Artwork License | CC BY-SA 4.0 |
 
 ---
 
