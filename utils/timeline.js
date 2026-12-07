@@ -26,14 +26,14 @@ const Timeline = (() => {
       totalCycles: 14,
       cycleSeconds: HARMONY_CYCLE_SECONDS,
       sections: [
-        { count: 5, type: "intro", label: "Harmonic intro" },
-        { count: 1, type: "main", label: "C minor / Ab / F" },
-        { count: 1, type: "main", label: "C minor / Ab / F" },
+        { count: 2, type: "intro", label: "Harmonic intro" },
+        { count: 2, type: "main", label: "C minor / Ab / F" },
         { count: 1, type: "variation", label: "Modal shift" },
         { count: 1, type: "main", label: "Ninth color" },
         { count: 1, type: "silence", label: "Harmonic rest" },
-        { count: 3, type: "outro", label: "Outro harmony" },
-        { count: 1, type: "silence", label: "Silence" }
+        { count: 2, type: "main", label: "C minor / Ab / F" },
+        { count: 3, type: "outro", label: "Outro harmony  / Ninth color" },
+        { count: 2, type: "silence",   label: "Silence + last sequence (modal closure)" }
       ]
     }
   };
@@ -88,6 +88,10 @@ const Timeline = (() => {
   }
 
   function seekToCycle(index) {
+    if (seekLocked) return;
+    seekLocked = true;
+    setTimeout(() => { seekLocked = false; }, 120);
+
     const layer = getLayer();
     const snap = Playback.getState();
 
@@ -106,11 +110,29 @@ const Timeline = (() => {
     if (snap.paused) Playback.play();
   }
 
+  let seekLocked = false;
+
   function resetBars(cell) {
     if (!cell) return;
     cell.style.setProperty("--bass", 0);
     cell.style.setProperty("--mid", 0);
     cell.style.setProperty("--treble", 0);
+  }
+
+  function highlightSection(index) {
+    const list = document.getElementById("sectionList");
+    if (!list) return;
+    const rows = list.querySelectorAll(".section-row");
+    const layer = getLayer();
+    let cursor = 0;
+    let active = -1;
+    layer.sections.forEach((sec, i) => {
+      if (index >= cursor && index < cursor + sec.count) active = i;
+      cursor += sec.count;
+    });
+    rows.forEach((row, i) => {
+      row.classList.toggle("is-active", i === active);
+    });
   }
 
   function setPlaying(index) {
@@ -123,6 +145,7 @@ const Timeline = (() => {
     if (index >= 0 && cells[index]) {
       cells[index].classList.add("playing");
     }
+    highlightSection(index);
     if (liveLabelEl) {
       if (index < 0) {
         liveLabelEl.innerHTML = "—";
@@ -139,6 +162,8 @@ const Timeline = (() => {
       resetBars(cells[currentCycle]);
     }
     currentCycle = -1;
+    const list = document.getElementById("sectionList");
+    if (list) list.querySelectorAll(".section-row").forEach(r => r.classList.remove("is-active"));
     if (liveLabelEl) liveLabelEl.textContent = "—";
   }
 
@@ -151,6 +176,7 @@ const Timeline = (() => {
 
   function bindCell(cell, index) {
     const handle = (e) => {
+      if(seekLocked) return;
       e.preventDefault();
       e.stopPropagation();
       seekToCycle(index);
@@ -204,6 +230,7 @@ const Timeline = (() => {
       row.style.cursor = "pointer";
       row.title = `Seek to ${sec.label}`;
       const handle = (e) => {
+        if(seekLocked) return;
         e.preventDefault();
         e.stopPropagation();
         seekToCycle(startCycle);
