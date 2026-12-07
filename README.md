@@ -166,4 +166,4 @@ Precision Floats
 
 An exploration of structure, variation, sound, and the spaces between them.
 
-2026 Mehrdad Nakhaei
+Copyright: 2026 Mehrdad Nakhaei
