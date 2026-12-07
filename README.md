@@ -139,7 +139,7 @@ See [LICENSE-ARTWORK](./LICENSE-ARTWORK).
 
 Software
 
-The original software source code is licensed under the MIT License.
+The original software source code is licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later).
 
 See [LICENSE](./LICENSE).
 
@@ -157,7 +157,7 @@ Category| Generative Music / Interactive Digital Art
 Format| Interactive Web Artwork
 Tempo| 86 BPM
 Composition Language| Strudel
-Software License| MIT
+Software License| AGPL-3.0-or-later
 Artwork License| CC BY-SA 4.0
 
 ---
