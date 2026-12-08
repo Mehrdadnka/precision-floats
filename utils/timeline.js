@@ -26,35 +26,41 @@ const Timeline = (() => {
       totalCycles: 14,
       cycleSeconds: HARMONY_CYCLE_SECONDS,
       sections: [
-        { count: 2, type: "intro", label: "Harmonic intro" },
-        { count: 2, type: "main", label: "C minor / Ab / F" },
+        { count: 2, type: "intro",     label: "Harmonic intro" },
+        { count: 2, type: "main",      label: "C minor / Ab / F" },
         { count: 1, type: "variation", label: "Modal shift" },
-        { count: 1, type: "main", label: "Ninth color" },
-        { count: 1, type: "silence", label: "Harmonic rest" },
-        { count: 2, type: "main", label: "C minor / Ab / F / Ninth color" },
-        { count: 3, type: "outro", label: "Outro harmony" },
-        { count: 2, type: "silence",   label: "Silence + last sequence (modal closure)" }
+        { count: 1, type: "main",      label: "Ninth color" },
+        { count: 1, type: "rest",      label: "Harmonic rest" },
+        { count: 2, type: "main",      label: "C minor / Ab / F / Ninth color" },
+        { count: 3, type: "outro",     label: "Outro harmony" },
+        { count: 2, type: "closure",   label: "Last sequence (modal closure)" }
       ]
     }
   };
 
-  const LEGENDS = {
-    rhythm: [
-      { c: "#68714c", label: "Intro" },
-      { c: "#89945d", label: "Drums" },
-      { c: "#a7b477", label: "Main" },
-      { c: "#d1d9a1", label: "Variation" },
-      { c: "#59634a", label: "Silence" },
-      { c: "#77825a", label: "Outro" }
-    ],
-    harmony: [
-      { c: "#4f5a7a", label: "Intro" },
-      { c: "#6d7ea3", label: "Harmonic" },
-      { c: "#8fa4c9", label: "Variation" },
-      { c: "#59634a", label: "Silence" },
-      { c: "#7a8fb5", label: "Outro" }
-    ]
+  const TYPE_COLORS = {
+    rhythm: { intro:"#3a3e24", drums:"#626a40", main:"#a7b477",
+              variation:"#666c44", silence:"#282e1f", outro:"#3b4024" },
+    harmony:{ intro:"#3d4764", main:"#6277a4", variation:"#8fa4c9",
+              rest:"#242939", outro:"#3d4e6d", closure:"#2a3046" }
   };
+  const TYPE_LABELS = {
+    rhythm: { intro:"Intro", drums:"Drums", main:"Main",
+              variation:"Variation", silence:"Silence", outro:"Outro" },
+    harmony:{ intro:"Intro", main:"Harmonic", variation:"Variation",
+              rest:"Rest", outro:"Outro", closure:"Closure" }
+  };
+
+  function colorFor(type) {
+    return (TYPE_COLORS[currentLayer] || {})[type] || "#59634a";
+  }
+  function labelFor(type) {
+    return (TYPE_LABELS[currentLayer] || {})[type] || type;
+  }
+
+
+
+
 
   let currentLayer = "rhythm";
   let cells = [];
@@ -170,8 +176,12 @@ const Timeline = (() => {
   function renderLegend() {
     const el = document.getElementById("legend");
     if (!el) return;
-    const items = LEGENDS[currentLayer] || LEGENDS.rhythm;
-    el.innerHTML = items.map(i => `<span><i style="--c:${i.c}"></i>${i.label}</span>`).join("");
+    const seen = new Set();
+    const items = getLayer().sections
+      .filter(s => !seen.has(s.type) && seen.add(s.type))
+      .map(s => ({ c: colorFor(s.type), label: labelFor(s.type) }));
+    el.innerHTML = items.map(i =>
+      `<span><i style="--c:${i.c}"></i>${i.label}</span>`).join("");
   }
 
   function bindCell(cell, index) {
@@ -198,6 +208,7 @@ const Timeline = (() => {
     cycles.forEach(cycle => {
       const cell = document.createElement("i");
       cell.className = `cycle ${cycle.type}`;
+      cell.style.setProperty("--c", colorFor(cycle.type));
       cell.title = `${cycle.label} · cycle ${cycle.index + 1}`;
       cell.dataset.cycle = cycle.index;
 
