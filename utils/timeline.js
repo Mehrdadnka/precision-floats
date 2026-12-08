@@ -40,8 +40,8 @@ const Timeline = (() => {
   const TYPE_COLORS = {
     rhythm: { intro:"#3a3e24", drums:"#626a40", main:"#a7b477",
               variation:"#666c44", silence:"#282e1f", outro:"#3b4024" },
-    harmony:{ intro:"#3d4764", main:"#6277a4", variation:"#8fa4c9",
-              rest:"#242939", outro:"#3d4e6d", closure:"#2a3046" }
+    harmony:{ intro:"#3a3e24", main:"#a7b477", variation:"#666c44",
+              silence:"#282e1f", outro:"#3b4024", closure:"#212514" }
   };
   const TYPE_LABELS = {
     rhythm: { intro:"Intro", drums:"Drums", main:"Main",
@@ -56,10 +56,6 @@ const Timeline = (() => {
   function labelFor(type) {
     return (TYPE_LABELS[currentLayer] || {})[type] || type;
   }
-
-
-
-
 
   let currentLayer = "rhythm";
   let cells = [];
@@ -290,6 +286,39 @@ const Timeline = (() => {
           Math.max(0, Math.floor(snap.currentTime / layer.cycleSeconds))
         );
         setPlaying(idx);
+
+        if (currentLayer === "harmony") {
+          const cell = cells[idx];
+          if (cell && snap.frequencyData && snap.frequencyData.length) {
+            const freq = snap.frequencyData;
+            const bassEnd = Math.floor(freq.length * 0.15);
+            const midEnd = Math.floor(freq.length * 0.55);
+            let bass = 0, mid = 0, treble = 0;
+            for (let i = 0; i < bassEnd; i++) bass += freq[i];
+            for (let i = bassEnd; i < midEnd; i++) mid += freq[i];
+            for (let i = midEnd; i < freq.length; i++) treble += freq[i];
+            bass = bass / bassEnd / 255;
+            mid = mid / (midEnd - bassEnd) / 255;
+            treble = treble / (freq.length - midEnd) / 255;
+            cell.style.setProperty("--bass", bass.toFixed(3));
+            cell.style.setProperty("--mid", mid.toFixed(3));
+            cell.style.setProperty("--treble", treble.toFixed(3));
+          }
+        } else if (currentLayer === "rhythm") {
+          const cell = cells[idx];
+          if (cell && snap.waveformData && snap.waveformData.length) {
+            const wave = snap.waveformData;
+            let energy = 0;
+            for (let i = 0; i < wave.length; i++) energy += Math.abs(wave[i] - 128);
+            energy = energy / wave.length / 128;
+            const bass = Math.min(1, energy * 2.5);
+            const mid = Math.min(1, energy * 1.5);
+            const treble = Math.min(1, energy * 2);
+            cell.style.setProperty("--bass", bass.toFixed(3));
+            cell.style.setProperty("--mid", mid.toFixed(3));
+            cell.style.setProperty("--treble", treble.toFixed(3));
+          }
+        }
       } else {
         setPlaying(-1);
       }
