@@ -96,31 +96,36 @@ const Timeline = (() => {
     if (!audio) return null;
     if (!audio.src) {
       const first = document.querySelector("[data-audio]");
-      if (first) Playback.setSource(first.dataset.audio);
+      if (first?.dataset.audio) Playback.setSource(first.dataset.audio);
+      else { 
+        console.warn("[Timeline] no audio source found"); 
+        return null; 
+      }
     }
-    const graph = await AudioGraph.ensure(audio);
-    if (graph) Visualizer.setAnalyser(graph.analyser);
-    return graph;
+    try {
+      const graph = await AudioGraph.ensure(audio);
+      if (graph) Visualizer.setAnalyser(graph.analyser);
+      return graph;
+    } catch (err) {
+      console.error("[Timeline] AudioGraph.ensure failed:", err);
+      return null;
+    }
   }
 
   async function seekToCycle(index) {
     if (seekLocked) return;
     seekLocked = true;
-    setTimeout(() => { seekLocked = false; }, 120);
-
-    await ensureAudioGraph();
-
-    const layer = getLayer();
-    const snap = Playback.getState();
-
-    if (!snap.duration) {
-      pendingSeekCycle = index;
-      return;
+    try {
+      const graph = await ensureAudioGraph();
+      const layer = getLayer();
+      const snap = Playback.getState();
+      if (!snap.duration) { pendingSeekCycle = index; return; }
+      const targetTime = Math.min(index * layer.cycleSeconds, snap.duration - 0.5);
+      Playback.seekToTime(targetTime);
+      if (snap.paused) Playback.play();
+    } finally {
+      setTimeout(() => seekLocked = false, 150);
     }
-
-    const targetTime = Math.min(index * layer.cycleSeconds, snap.duration - 0.5);
-    Playback.seekToTime(targetTime);
-    if (snap.paused) Playback.play();
   }
 
   function resetBars(cell) {
@@ -189,16 +194,16 @@ const Timeline = (() => {
       `<span><i style="--c:${i.c}"></i>${i.label}</span>`).join("");
   }
 
-  function bindCell(cell, index) {
-    const handle = (e) => {
-      if (seekLocked) return;
-      e.preventDefault();
-      e.stopPropagation();
-      seekToCycle(index);
-    };
-    cell.addEventListener("click", handle);
-    cell.addEventListener("touchend", handle, { passive: false });
-  }
+function bindCell(cell, index) {
+  const handle = (e) => {
+    if (seekLocked) return;
+    e.preventDefault();
+    e.stopPropagation();
+    seekToCycle(index);
+  };
+  cell.addEventListener("click", handle);
+  cell.addEventListener("touchend", handle, { passive: false });
+}
 
   function buildTimeline() {
     const container = document.getElementById("timeline");

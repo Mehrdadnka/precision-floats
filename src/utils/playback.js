@@ -12,16 +12,18 @@ const Playback = (() => {
   const listeners = new Set();
 
   function snapshot() {
+    const d = audio && Number.isFinite(audio.duration) ? audio.duration : duration;
+    const t = audio ? audio.currentTime : currentTime;
     return {
-      duration,
-      currentTime,
+      duration: d,
+      currentTime: t,
       paused,
       ended,
       seeking,
       error,
       src,
-      ratio: duration > 0 ? currentTime / duration : 0,
-      progress: duration > 0 ? (currentTime / duration) * 100 : 0
+      ratio: d > 0 ? t / d : 0,
+      progress: d > 0 ? (t / d) * 100 : 0
     };
   }
 
@@ -76,10 +78,12 @@ const Playback = (() => {
     pendingRatio = -1;
     emit();
   }
-
+  
   function seekToTime(seconds) {
-    if (!audio || !duration) return;
-    audio.currentTime = Math.max(0, Math.min(duration, seconds));
+    if (!audio) return;
+    const d = Number.isFinite(audio.duration) ? audio.duration : duration;
+    if (!d) return;
+    audio.currentTime = Math.max(0, Math.min(d, seconds));
     currentTime = audio.currentTime;
     emit();
   }
@@ -115,6 +119,12 @@ const Playback = (() => {
   function bind(el) {
     audio = el;
     if (!audio) return;
+
+  duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+    currentTime = audio.currentTime || 0;
+    paused = audio.paused;
+    src = audio.currentSrc || audio.src || "";
+    ended = audio.ended;
 
     audio.addEventListener("loadedmetadata", () => {
       duration = Number.isFinite(audio.duration) ? audio.duration : 0;
