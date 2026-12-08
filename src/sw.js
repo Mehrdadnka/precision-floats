@@ -1,5 +1,5 @@
 (() => {
-  const CACHE_NAME = "pf-audio-v3";
+  const CACHE_NAME = "pf-audio-v4";
   const inflight = new Map();
 
   const isAudio = (url) =>
@@ -25,11 +25,13 @@
       });
 
       const promise = fetch(fullRequest)
-        .then(async (response) => {
+        .then((response) => {
           if (response.ok && response.status === 200) {
-            await cache.put(key, response.clone());
+            // Fire-and-forget: do not block the response on cache write.
+            cache.put(key, response.clone()).catch((err) =>
+              console.warn("Cache put failed:", err)
+            );
           }
-
           return response;
         })
         .finally(() => inflight.delete(request.url));

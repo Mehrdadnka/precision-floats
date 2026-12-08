@@ -1,6 +1,6 @@
 (() => {
   if (!("serviceWorker" in navigator)) return;
-  
+
   const script = document.currentScript;
   const workerURL = new URL("./sw.js", script.src);
   const scopeURL = new URL("./", script.src);

@@ -30,92 +30,138 @@ import VizControl from './components/vizControl.js'
 import GlyphField from './components/glyphField.js'
 
 const App = (() => {
-async function boot() {
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./src/sw.js").catch(console.error);
-  }
-
-  const overlay = document.getElementById("bootOverlay");
-  const audioEl = document.getElementById("audio");
   const AUDIO_URL = "./src/assets/precision-floats-main.mp3";
+  const MAX_RETRIES = 3;
+  const ATTEMPT_TIMEOUT_MS = 120000;
 
-  const isBot = /Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider/i.test(navigator.userAgent);
+  async function preloadAudioWithProgress(url, onProgress) {
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
 
-  if (isBot) {
-    if (overlay) overlay.remove();
-  } else {
-    if (overlay) overlay.setAttribute("aria-hidden", "false");
+        const response = await fetch(url, {
+          signal: controller.signal,
+          cache: "no-cache"
+        });
+        clearTimeout(timeout);
 
-    try {
-      const tempAudio = new Audio();
-      tempAudio.preload = "auto";
-      tempAudio.muted = true;
-      tempAudio.src = AUDIO_URL;
-      
-      await new Promise((resolve) => {
-        let settled = false;
-        const finish = () => {
-          if (settled) return;
-          settled = true;
-          tempAudio.removeEventListener("canplaythrough", finish);
-          tempAudio.removeEventListener("error", finish);
-          resolve();
-        };
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        tempAudio.addEventListener("canplaythrough", finish, { once: true });
-        tempAudio.addEventListener("error", finish, { once: true });
-        tempAudio.play().catch(() => setTimeout(finish, 8000));
-        setTimeout(finish, 60000);
-      });
+        const total = Number(response.headers.get("Content-Length")) || 0;
+        const reader = response.body.getReader();
+        const chunks = [];
+        let received = 0;
 
-      tempAudio.pause();
-      tempAudio.src = "";
-    } catch (e) {
-      console.warn("Preload failed:", e);
-    }
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.length;
+          if (onProgress && total) onProgress(received / total);
+        }
 
-    await new Promise((r) => setTimeout(r, 350));
-    if (overlay) {
-      overlay.classList.add("is-done");
-      setTimeout(() => overlay.remove(), 900);
-    }
-  }
+        const blob = new Blob(chunks, {
+          type: response.headers.get("Content-Type") || "audio/mpeg"
+        });
 
-  Playback.bind(audioEl);
+        const objectUrl = URL.createObjectURL(blob);
+        const audioEl = document.getElementById("audio");
+        audioEl.src = objectUrl;
 
-  const unlock = async () => {
-    await AudioGraph.ensure(audioEl);
-    document.removeEventListener("pointerdown", unlock);
-  };
-  document.addEventListener("pointerdown", unlock, { once: true });
+        await new Promise((resolve, reject) => {
+          if (audioEl.readyState >= 1) return resolve();
+          const onMeta = () => { cleanup(); resolve(); };
+          const onErr = () => { cleanup(); reject(new Error("audio error")); };
+          const onTimeout = () => { cleanup(); reject(new Error("metadata timeout")); };
+          const timer = setTimeout(onTimeout, 15000);
+          const cleanup = () => {
+            clearTimeout(timer);
+            audioEl.removeEventListener("loadedmetadata", onMeta);
+            audioEl.removeEventListener("error", onErr);
+          };
+          audioEl.addEventListener("loadedmetadata", onMeta);
+          audioEl.addEventListener("error", onErr);
+        });
 
-  UI.init();
-  Player.init();
-  MiniPlayer.init();
-  Visualizer.attach(document.getElementById("visualizer"));
-  Timeline.init();
-  SourceCopy.init();
-  TypewriterPanel.init();
-  EQControl.init();
-  VizControl.init();
-
-  const glyphHost = document.getElementById("glyphHost");
-  if (glyphHost) {
-    const graph = AudioGraph.get();
-    GlyphField.attach(glyphHost, graph.analyser);
-    Playback.subscribe((snap) => {
-      if (!snap.paused && !snap.ended) {
-        const g = AudioGraph.get();
-        if (g.analyser) GlyphField.setAnalyser(g.analyser);
+        return true;
+      } catch (err) {
+        console.warn(`Preload attempt ${attempt + 1}/${MAX_RETRIES} failed:`, err);
+        if (attempt === MAX_RETRIES - 1) throw err;
+        await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
       }
-    });
+    }
   }
 
-  await SourceLoader.inject();
-  Tips.init();
+  async function boot() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./src/sw.js").catch(console.error);
+    }
 
-  window.addEventListener("resize", () => Visualizer.handleResize());
-}
+    const overlay = document.getElementById("bootOverlay");
+    const audioEl = document.getElementById("audio");
+    const isBot = /Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider/i.test(navigator.userAgent);
+
+    if (isBot) {
+      if (overlay) overlay.remove();
+    } else {
+      if (overlay) overlay.setAttribute("aria-hidden", "false");
+
+      const progressEl = document.getElementById("bootProgress");
+
+      try {
+        await preloadAudioWithProgress(AUDIO_URL, (ratio) => {
+          if (progressEl) {
+            progressEl.textContent = `${Math.round(ratio * 100)}%`;
+          }
+        });
+      } catch (e) {
+        console.warn("Preload failed after retries:", e);
+      }
+
+      await new Promise((r) => setTimeout(r, 350));
+      if (overlay) {
+        overlay.classList.add("is-done");
+        setTimeout(() => overlay.remove(), 900);
+      }
+    }
+
+    Playback.bind(audioEl);
+
+    const unlock = async () => {
+      await AudioGraph.ensure(audioEl);
+      document.removeEventListener("pointerdown", unlock);
+    };
+    document.addEventListener("pointerdown", unlock, { once: true });
+
+    UI.init();
+    Player.init();
+    MiniPlayer.init();
+    Visualizer.attach(document.getElementById("visualizer"));
+    Timeline.init();
+    SourceCopy.init();
+    TypewriterPanel.init();
+    EQControl.init();
+    VizControl.init();
+
+    const glyphHost = document.getElementById("glyphHost");
+    if (glyphHost) {
+      const graph = AudioGraph.get();
+      GlyphField.attach(glyphHost, graph.analyser);
+      Playback.subscribe((snap) => {
+        if (!snap.paused && !snap.ended) {
+          const g = AudioGraph.get();
+          if (g.analyser) GlyphField.setAnalyser(g.analyser);
+        }
+      });
+    }
+
+    await SourceLoader.inject();
+    Tips.init();
+
+    window.addEventListener("resize", () => Visualizer.handleResize());
+  }
+
   return { boot };
 })();
 
