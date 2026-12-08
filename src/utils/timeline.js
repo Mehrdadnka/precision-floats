@@ -1,4 +1,6 @@
 import Playback from "./playback.js";
+import AudioGraph from "../components/AudioGraph.js";
+import Visualizer from "../components/Visualizer.js";
 
 const Timeline = (() => {
   const BPM = 86;
@@ -50,13 +52,6 @@ const Timeline = (() => {
               rest:"Rest", outro:"Outro", closure:"Closure" }
   };
 
-  function colorFor(type) {
-    return (TYPE_COLORS[currentLayer] || {})[type] || "#59634a";
-  }
-  function labelFor(type) {
-    return (TYPE_LABELS[currentLayer] || {})[type] || type;
-  }
-
   let currentLayer = "rhythm";
   let cells = [];
   let currentCycle = -1;
@@ -64,6 +59,14 @@ const Timeline = (() => {
   let pendingSeekCycle = -1;
   let activeUnsubscribe = null;
   let cachedCycles = {};
+  let seekLocked = false;
+
+  function colorFor(type) {
+    return (TYPE_COLORS[currentLayer] || {})[type] || "#59634a";
+  }
+  function labelFor(type) {
+    return (TYPE_LABELS[currentLayer] || {})[type] || type;
+  }
 
   function getLayer() { return LAYERS[currentLayer]; }
 
@@ -88,21 +91,30 @@ const Timeline = (() => {
     return out;
   }
 
-  function seekToCycle(index) {
+  async function ensureAudioGraph() {
+    const audio = Playback.getAudio();
+    if (!audio) return null;
+    if (!audio.src) {
+      const first = document.querySelector("[data-audio]");
+      if (first) Playback.setSource(first.dataset.audio);
+    }
+    const graph = await AudioGraph.ensure(audio);
+    if (graph) Visualizer.setAnalyser(graph.analyser);
+    return graph;
+  }
+
+  async function seekToCycle(index) {
     if (seekLocked) return;
     seekLocked = true;
     setTimeout(() => { seekLocked = false; }, 120);
+
+    await ensureAudioGraph();
 
     const layer = getLayer();
     const snap = Playback.getState();
 
     if (!snap.duration) {
       pendingSeekCycle = index;
-      const audio = Playback.getAudio();
-      if (audio && !audio.src) {
-        const first = document.querySelector("[data-audio]");
-        if (first) Playback.setSource(first.dataset.audio);
-      }
       return;
     }
 
@@ -110,8 +122,6 @@ const Timeline = (() => {
     Playback.seekToTime(targetTime);
     if (snap.paused) Playback.play();
   }
-
-  let seekLocked = false;
 
   function resetBars(cell) {
     if (!cell) return;
@@ -181,7 +191,7 @@ const Timeline = (() => {
 
   function bindCell(cell, index) {
     const handle = (e) => {
-      if(seekLocked) return;
+      if (seekLocked) return;
       e.preventDefault();
       e.stopPropagation();
       seekToCycle(index);
@@ -236,7 +246,7 @@ const Timeline = (() => {
       row.style.cursor = "pointer";
       row.title = `Seek to ${sec.label}`;
       const handle = (e) => {
-        if(seekLocked) return;
+        if (seekLocked) return;
         e.preventDefault();
         e.stopPropagation();
         seekToCycle(startCycle);
@@ -329,7 +339,7 @@ const Timeline = (() => {
     if (!LAYERS[layer] || layer === currentLayer) return;
     if (activeUnsubscribe) { activeUnsubscribe(); activeUnsubscribe = null; }
     currentLayer = layer;
-    currentCycle = -1; 
+    currentCycle = -1;
     clearHighlight();
     document.querySelectorAll(".structure-tab").forEach(t => {
       t.classList.toggle("active", t.dataset.layer === layer);
