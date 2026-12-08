@@ -1,4 +1,3 @@
-// timeline.js
 import Playback from "./playback.js";
 
 const Timeline = (() => {
