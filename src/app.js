@@ -32,12 +32,12 @@ import GlyphField from './components/glyphField.js'
 const App = (() => {
 async function boot() {
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
+    navigator.serviceWorker.register("./src/sw.js").catch(console.error);
   }
 
   const overlay = document.getElementById("bootOverlay");
   const audioEl = document.getElementById("audio");
-  const AUDIO_URL = "assets/precision-floats-main.mp3";
+  const AUDIO_URL = "./src/assets/precision-floats-main.mp3";
 
   const isBot = /Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider/i.test(navigator.userAgent);
 

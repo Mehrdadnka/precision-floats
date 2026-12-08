@@ -1,5 +1,5 @@
 const SourceLoader = (() => {
-  const PATH = "./assets/source.json";
+  const PATH = "./src/assets/source.json";
 
   async function load() {
     const response = await fetch(PATH);
